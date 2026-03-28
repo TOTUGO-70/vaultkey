@@ -1071,10 +1071,49 @@ function renderAttemptsDots() {
 // ═══════════════════════════════════════════
 // BIOMETRIC
 // ═══════════════════════════════════════════
+// Approach: use WebAuthn to verify user presence, then decrypt vault using
+// a master-pw copy encrypted with a device-bound key (stored in localStorage).
+// The bio credential only proves "user is present" — the actual decryption
+// key is the master password, stored encrypted via a random device key.
+
+const BIO_CRED_KEY  = 'vaultkey_bio_credid';
+const BIO_ENC_KEY   = 'vaultkey_bio_encpw';   // encrypted master pw
+const BIO_DEV_KEY   = 'vaultkey_bio_devkey';   // random AES key (base64)
+
 async function checkBioAvailable() {
   try {
+    if (!window.PublicKeyCredential) return false;
     return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
   } catch(e) { return false; }
+}
+
+// Encrypt master password with a random device key, store both
+async function storeBioSecrets(masterPassword) {
+  // Generate random AES key
+  const devKey = await crypto.subtle.generateKey({name:'AES-GCM',length:256}, true, ['encrypt','decrypt']);
+  const rawKey = await crypto.subtle.exportKey('raw', devKey);
+  localStorage.setItem(BIO_DEV_KEY, btoa(String.fromCharCode(...new Uint8Array(rawKey))));
+
+  // Encrypt master password with device key
+  const iv  = crypto.getRandomValues(new Uint8Array(12));
+  const enc = await crypto.subtle.encrypt({name:'AES-GCM',iv}, devKey, new TextEncoder().encode(masterPassword));
+  const combined = new Uint8Array(12 + enc.byteLength);
+  combined.set(iv,0); combined.set(new Uint8Array(enc),12);
+  localStorage.setItem(BIO_ENC_KEY, btoa(String.fromCharCode(...combined)));
+}
+
+// Recover master password using stored device key
+async function recoverBioSecrets() {
+  const rawB64 = localStorage.getItem(BIO_DEV_KEY);
+  const encB64 = localStorage.getItem(BIO_ENC_KEY);
+  if (!rawB64 || !encB64) return null;
+  const rawKey = Uint8Array.from(atob(rawB64), c=>c.charCodeAt(0));
+  const devKey = await crypto.subtle.importKey('raw', rawKey, {name:'AES-GCM'}, false, ['decrypt']);
+  const combined = Uint8Array.from(atob(encB64), c=>c.charCodeAt(0));
+  const iv = combined.slice(0,12);
+  const ct = combined.slice(12);
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM',iv}, devKey, ct);
+  return new TextDecoder().decode(pt);
 }
 
 async function toggleBio() {
@@ -1085,47 +1124,97 @@ async function toggleBio() {
       toast('❌ Biometría no disponible en este dispositivo');
       cfg.bio = false;
       document.getElementById('cfg-bio').checked = false;
-    } else {
-      // Store a derived hash to verify bio unlock
-      const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(masterPw + '_bio'));
-      localStorage.setItem('vaultkey_biohash', btoa(String.fromCharCode(...new Uint8Array(hash))));
-      toast('✅ Biometría activada');
+      localStorage.setItem(CFG_K, JSON.stringify(cfg));
+      return;
+    }
+    // Register a new WebAuthn credential
+    toast('🫆 Registrando huella... seguí las instrucciones del dispositivo');
+    try {
+      const userId = crypto.getRandomValues(new Uint8Array(16));
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge: crypto.getRandomValues(new Uint8Array(32)),
+          rp: { name: 'VaultKey' },
+          user: { id: userId, name: 'vaultkey-user', displayName: 'VaultKey User' },
+          pubKeyCredParams: [
+            { type: 'public-key', alg: -7  },   // ES256
+            { type: 'public-key', alg: -257 }    // RS256
+          ],
+          authenticatorSelection: {
+            authenticatorAttachment: 'platform',
+            userVerification: 'required',
+            residentKey: 'preferred'
+          },
+          timeout: 60000
+        }
+      });
+      // Store credential id and encrypt master pw
+      localStorage.setItem(BIO_CRED_KEY, btoa(String.fromCharCode(...new Uint8Array(cred.rawId))));
+      await storeBioSecrets(masterPw);
+      toast('✅ Huella registrada correctamente');
+    } catch(e) {
+      cfg.bio = false;
+      document.getElementById('cfg-bio').checked = false;
+      if (e.name === 'NotAllowedError') toast('❌ Registro cancelado por el usuario');
+      else if (e.name === 'InvalidStateError') toast('❌ Ya existe una credencial. Desactivá y volvé a activar.');
+      else toast('❌ Error al registrar huella: ' + e.message);
     }
   } else {
-    localStorage.removeItem('vaultkey_biohash');
+    // Disable bio — remove all stored secrets
+    [BIO_CRED_KEY, BIO_ENC_KEY, BIO_DEV_KEY].forEach(k => localStorage.removeItem(k));
     toast('Biometría desactivada');
   }
   localStorage.setItem(CFG_K, JSON.stringify(cfg));
+  setupBioBtn();
 }
 
 async function unlockBio() {
+  const credIdB64 = localStorage.getItem(BIO_CRED_KEY);
+  if (!credIdB64) {
+    toast('❌ No hay huella registrada. Activala primero en Ajustes → Seguridad');
+    return;
+  }
+  const credId = Uint8Array.from(atob(credIdB64), c=>c.charCodeAt(0));
   try {
-    const cred = await navigator.credentials.get({
+    const assertion = await navigator.credentials.get({
       publicKey: {
         challenge: crypto.getRandomValues(new Uint8Array(32)),
-        timeout: 60000,
-        userVerification: 'required'
+        allowCredentials: [{ type:'public-key', id: credId, transports:['internal'] }],
+        userVerification: 'required',
+        timeout: 60000
       }
     });
-    if (cred) {
-      // Verify against stored hash
-      const storedHash = localStorage.getItem('vaultkey_biohash');
-      if (!storedHash) { toast('❌ Configurá biometría primero en Ajustes'); return; }
-      // Bio verified — unlock with stored encrypted data
-      const stored = localStorage.getItem(SK);
-      if (!stored) { toast('❌ No hay bóveda guardada'); return; }
-      // We need the master pw — prompt once to store it
-      toast('✅ Huella verificada. Ingresá tu contraseña maestra por primera vez.');
+    if (!assertion) { toast('❌ Verificación fallida'); return; }
+
+    // Recover master pw and unlock
+    const recoveredPw = await recoverBioSecrets();
+    if (!recoveredPw) { toast('❌ No se pudo recuperar la clave. Ingresá contraseña manualmente.'); return; }
+
+    const stored = localStorage.getItem(SK);
+    if (!stored) { toast('❌ No hay bóveda guardada'); return; }
+
+    try {
+      const data = await decrypt(stored, recoveredPw);
+      entries = data.entries || [];
+      categories = data.categories || categories;
+      masterPw = recoveredPw;
+      resetAttempts();
+      showApp();
+      checkDailyBackup();
+    } catch(e) {
+      toast('❌ Error al desencriptar. La contraseña maestra puede haber cambiado.');
     }
   } catch(e) {
-    toast('❌ Verificación biométrica cancelada');
+    if (e.name === 'NotAllowedError') toast('❌ Verificación cancelada');
+    else toast('❌ Error biométrico: ' + e.message);
   }
 }
 
 async function setupBioBtn() {
   const available = await checkBioAvailable();
-  const hasBio = cfg.bio && localStorage.getItem('vaultkey_biohash');
-  document.getElementById('bio-btn-wrap').style.display = (available && hasBio) ? 'block' : 'none';
+  const hasCredential = !!localStorage.getItem(BIO_CRED_KEY);
+  const show = available && cfg.bio && hasCredential;
+  document.getElementById('bio-btn-wrap').style.display = show ? 'block' : 'none';
 }
 
 // ═══════════════════════════════════════════
@@ -1827,11 +1916,46 @@ function download(content, filename, mime) {
 
 // Close modals on overlay tap
 document.querySelectorAll('.modal-overlay').forEach(o=>{
-  o.addEventListener('click', e=>{ if(e.target===o) o.classList.remove('show'); });
+  o.addEventListener('click', e=>{ if(e.target===o) closeTopModal(); });
 });
 
 // Enter key on lock screen
 document.getElementById('master-pw').addEventListener('keydown', e=>{ if(e.key==='Enter') unlock(); });
+
+// ═══════════════════════════════════════════
+// ANDROID BACK BUTTON FIX
+// ═══════════════════════════════════════════
+// Push a dummy state so the back button has somewhere to "go back" to
+// without leaving the app or showing a blank screen.
+
+function pushAppState() {
+  history.pushState({ vaultkey: true }, '', location.href);
+}
+
+function closeTopModal() {
+  // Close the topmost open modal, or handle back navigation
+  const openModals = [...document.querySelectorAll('.modal-overlay.show')];
+  if (openModals.length) {
+    openModals[openModals.length - 1].classList.remove('show');
+    pushAppState(); // re-push so next back press also stays in app
+    return true;
+  }
+  return false;
+}
+
+window.addEventListener('popstate', (e) => {
+  // Always push a new state to keep the app "in place"
+  // This prevents the blank screen on Android back press
+  if (closeTopModal()) {
+    // Modal was closed — already handled
+  } else {
+    // No modal open — just stay in the app, don't navigate away
+    pushAppState();
+  }
+});
+
+// Initial push so there's always a back state available
+pushAppState();
 
 // ═══════════════════════════════════════════
 // INIT
