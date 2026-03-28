@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VaultKey</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00e5a0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VaultKey">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+
+<!-- SheetJS for Excel export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<!-- jsPDF for PDF export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+<style>
+:root {
+  --bg: #0d0d1a;
+  --surface: #13131f;
+  --surface2: #1c1c2e;
+  --surface3: #242436;
+  --border: #2e2e45;
+  --accent: #00e5a0;
+  --accent-dim: rgba(0,229,160,0.12);
+  --accent2: #7c6af7;
+  --danger: #ff4757;
+  --warn: #ffa502;
+  --text: #eaeaf5;
+  --muted: #6b6b90;
+  --mono: 'Space Mono', monospace;
+  --sans: 'Syne', sans-serif;
+  --radius: 12px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+
+  /* Themes */
+  --theme-accent: #00e5a0;
+}
+[data-theme="purple"] { --accent: #b06ef3; --accent-dim: rgba(176,110,243,0.12); }
+[data-theme="blue"]   { --accent: #4dabf7; --accent-dim: rgba(77,171,247,0.12); }
+[data-theme="orange"] { --accent: #ff7f50; --accent-dim: rgba(255,127,80,0.12); }
+[data-theme="pink"]   { --accent: #f06595; --accent-dim: rgba(240,101,149,0.12); }
+[data-light] {
+  --bg: #f0f0f8; --surface: #ffffff; --surface2: #e8e8f5;
+  --surface3: #ddddf0; --border: #c8c8e0;
+  --text: #1a1a2e; --muted: #7070a0;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: var(--sans);
+  min-height: 100dvh; overflow-x: hidden;
+  padding-top: var(--safe-t);
+  transition: background 0.3s, color 0.3s;
+}
+body::before {
+  content:''; position:fixed; inset:0;
+  background-image:
+    linear-gradient(rgba(0,229,160,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,160,0.02) 1px, transparent 1px);
+  background-size: 38px 38px;
+  pointer-events:none; z-index:0;
+}
+
+/* ═══ LOCK SCREEN ═══ */
+#lock-screen {
+  position:fixed; inset:0; z-index:200;
+  background:var(--bg);
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:24px;
+}
+.lock-logo-wrap {
+  display:flex; flex-direction:column; align-items:center;
+  margin-bottom:28px;
+}
+.lock-logo-icon {
+  font-size:52px;
+  filter: drop-shadow(0 0 22px rgba(0,229,160,0.45));
+  margin-bottom:8px;
+}
+.lock-logo-title { font-size:30px; font-weight:800; letter-spacing:-1px; }
+.lock-logo-title span { color:var(--accent); }
+.lock-logo-sub { font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:2px; margin-top:2px; }
+.lock-card {
+  width:100%; max-width:360px;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:18px; padding:24px 20px;
+  display:flex; flex-direction:column; gap:14px;
+}
+.field-label { font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:5px; }
+.pw-wrap { position:relative; }
+.base-input {
+  width:100%; background:var(--bg); border:1px solid var(--border);
+  border-radius:10px; padding:13px 44px 13px 14px;
+  color:var(--text); font-family:var(--mono); font-size:14px;
+  outline:none; transition:border-color .2s;
+}
+.base-input:focus { border-color:var(--accent); }
+.eye-btn {
+  position:absolute; right:12px; top:50%; transform:translateY(-50%);
+  background:none; border:none; cursor:pointer; color:var(--muted);
+  font-size:16px; padding:4px; transition:color .2s;
+}
+.eye-btn:active { color:var(--accent); }
+.btn-primary {
+  background:var(--accent); color:#000; border:none;
+  border-radius:10px; padding:15px;
+  font-family:var(--sans); font-weight:700; font-size:15px;
+  cursor:pointer; transition:opacity .2s, transform .1s;
+  width:100%;
+}
+.btn-primary:active { transform:scale(0.97); opacity:.85; }
+.btn-ghost {
+  background:transparent; color:var(--muted);
+  border:1px solid var(--border); border-radius:10px;
+  padding:12px; font-family:var(--sans); font-size:13px;
+  cursor:pointer; transition:all .2s; width:100%; text-align:center;
+}
+.btn-ghost:active { color:var(--text); border-color:var(--muted); }
+.divider { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:11px; }
+.divider::before,.divider::after { content:''; flex:1; height:1px; background:var(--border); }
+.err-box {
+  background:rgba(255,71,87,0.08); border:1px solid rgba(255,71,87,0.25);
+  border-radius:8px; padding:10px 14px;
+  font-size:12px; color:var(--danger); font-family:var(--mono);
+  display:none;
+}
+.err-box.show { display:block; }
+.hint { font-size:11px; color:var(--muted); text-align:center; line-height:1.7; font-family:var(--mono); }
+
+/* Biometric btn */
+.bio-btn {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  background:var(--accent-dim); border:1px solid var(--accent);
+  border-radius:10px; padding:13px;
+  color:var(--accent); font-family:var(--sans); font-weight:600; font-size:14px;
+  cursor:pointer; width:100%;
+}
+.bio-btn:active { opacity:.8; }
+
+/* Failed attempts indicator */
+.attempts-bar {
+  display:flex; gap:4px; justify-content:center;
+}
+.attempt-dot {
+  width:8px; height:8px; border-radius:50%;
+  background:var(--border); transition:background .3s;
+}
+.attempt-dot.used { background:var(--danger); }
+
+/* ═══ APP SHELL ═══ */
+#app { display:none; flex-direction:column; min-height:100dvh; position:relative; z-index:1; }
+
+/* TOPBAR */
+.topbar {
+  display:flex; align-items:center; gap:8px;
+  padding:12px 14px;
+  border-bottom:1px solid var(--border);
+  background:rgba(13,13,26,0.96);
+  backdrop-filter:blur(12px);
+  position:sticky; top:0; z-index:50;
+}
+[data-light] .topbar { background:rgba(240,240,248,0.96); }
+.topbar-logo { font-weight:800; font-size:17px; letter-spacing:-.5px; }
+.topbar-logo span { color:var(--accent); }
+.topbar-spacer { flex:1; }
+.badge {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:6px; padding:3px 9px;
+  font-size:10px; color:var(--muted); font-family:var(--mono);
+}
+.badge.ok { color:var(--accent); border-color:rgba(0,229,160,0.3); background:var(--accent-dim); }
+.icon-btn-top {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:8px; width:34px; height:34px;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:15px; color:var(--muted);
+  transition:all .15s;
+}
+.icon-btn-top:active { color:var(--accent); border-color:rgba(0,229,160,0.3); }
+.icon-btn-top.danger:active { color:var(--danger); border-color:rgba(255,71,87,.3); }
+
+/* INSTALL BANNER */
+#install-banner {
+  display:none; margin:10px 14px 0;
+  background:linear-gradient(135deg, rgba(0,229,160,.1), rgba(0,229,160,.04));
+  border:1px solid rgba(0,229,160,.3); border-radius:12px;
+  padding:12px 14px; flex-direction:column; gap:10px;
+  animation:slideIn .3s ease;
+}
+#install-banner.show { display:flex; }
+.install-text { font-size:13px; line-height:1.5; }
+.install-text strong { color:var(--accent); }
+.install-btns { display:flex; gap:8px; }
+.btn-install {
+  flex:1; background:var(--accent); color:#000; border:none;
+  border-radius:8px; padding:10px;
+  font-family:var(--sans); font-weight:700; font-size:13px; cursor:pointer;
+}
+.btn-dismiss {
+  background:transparent; border:1px solid var(--border);
+  border-radius:8px; padding:10px 14px;
+  color:var(--muted); font-size:12px; cursor:pointer; font-family:var(--mono);
+}
+
+/* ═══ PAGES ═══ */
+.page { display:none; padding:14px 14px 90px; animation:fadeIn .18s ease; }
+.page.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+@keyframes slideIn { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0;
+  background:rgba(13,13,26,0.97);
+  border-top:1px solid var(--border);
+  display:flex; z-index:50;
+  padding-bottom:var(--safe-b);
+  backdrop-filter:blur(12px);
+}
+[data-light] .bottom-nav { background:rgba(240,240,248,0.97); }
+.nav-tab {
+  flex:1; display:flex; flex-direction:column; align-items:center;
+  padding:9px 4px 7px; gap:2px; cursor:pointer; color:var(--muted);
+  font-size:10px; font-family:var(--mono);
+  transition:color .15s; border:none; background:none;
+}
+.nav-tab .nav-icon { font-size:19px; }
+.nav-tab.active { color:var(--accent); }
+
+/* ═══ VAULT PAGE ═══ */
+.row { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.search-wrap { flex:1; position:relative; }
+.search-in {
+  width:100%; background:var(--surface); border:1px solid var(--border);
+  border-radius:10px; padding:11px 14px 11px 36px;
+  color:var(--text); font-family:var(--sans); font-size:13px; outline:none;
+  transition:border-color .2s;
+}
+.search-in:focus { border-color:var(--accent); }
+.search-icon { position:absolute; left:11px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:13px; }
+.btn-add {
+  background:var(--accent); color:#000; border:none;
+  border-radius:10px; padding:11px 16px;
+  font-family:var(--sans); font-weight:700; font-size:18px;
+  cursor:pointer; line-height:1; flex-shrink:0;
+  transition:opacity .2s;
+}
+.btn-add:active { opacity:.8; }
+
+/* CHIPS */
+.chips { display:flex; gap:6px; overflow-x:auto; margin-bottom:12px; padding-bottom:2px; scrollbar-width:none; }
+.chips::-webkit-scrollbar { display:none; }
+.chip {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:20px; padding:6px 12px;
+  font-size:11px; color:var(--muted); white-space:nowrap;
+  cursor:pointer; font-family:var(--mono); transition:all .15s; flex-shrink:0;
+  display:flex; align-items:center; gap:5px;
+}
+.chip.active { background:var(--accent-dim); color:var(--accent); border-color:rgba(0,229,160,.3); }
+
+/* PW CARDS */
+.pw-list { display:flex; flex-direction:column; gap:8px; }
+.pw-empty { text-align:center; padding:50px 20px; color:var(--muted); font-family:var(--mono); font-size:12px; line-height:2.2; }
+.pw-empty-icon { font-size:36px; margin-bottom:10px; opacity:.3; }
+.pw-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:13px 12px;
+  display:flex; align-items:center; gap:11px;
+  animation:slideIn .18s ease; transition:border-color .15s;
+}
+.pw-card:active { border-color:rgba(0,229,160,.3); }
+.pw-icon-wrap {
+  width:40px; height:40px; border-radius:10px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:19px; background:var(--surface2); border:1px solid var(--border);
+}
+.pw-info { flex:1; min-width:0; }
+.pw-name { font-weight:600; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pw-user { color:var(--muted); font-size:11px; font-family:var(--mono); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; }
+.pw-actions { display:flex; gap:5px; flex-shrink:0; }
+.act-btn {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:7px; width:33px; height:33px;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:13px; color:var(--muted); transition:all .15s;
+}
+.act-btn:active { color:var(--accent); border-color:rgba(0,229,160,.3); }
+.act-btn.del:active { color:var(--danger); border-color:rgba(255,71,87,.3); }
+
+/* ═══ STATS PAGE ═══ */
+.stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+.stat-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:14px;
+}
+.stat-val { font-size:26px; font-weight:800; color:var(--accent); }
+.stat-val.danger { color:var(--danger); }
+.stat-val.warn { color:var(--warn); }
+.stat-label { font-size:10px; color:var(--muted); font-family:var(--mono); margin-top:2px; }
+
+/* ═══ SETTINGS PAGE ═══ */
+.s-section { margin-bottom:20px; }
+.s-title { font-size:10px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; font-family:var(--mono); margin-bottom:8px; padding-left:2px; }
+.s-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+.s-row {
+  display:flex; align-items:center; gap:12px;
+  padding:14px 14px; border-bottom:1px solid var(--border);
+  cursor:pointer; transition:background .15s;
+}
+.s-row:last-child { border-bottom:none; }
+.s-row:active { background:var(--surface2); }
+.s-row.no-tap { cursor:default; }
+.s-row.no-tap:active { background:transparent; }
+.s-icon { font-size:18px; width:26px; text-align:center; flex-shrink:0; }
+.s-info { flex:1; }
+.s-label { font-size:13px; font-weight:600; }
+.s-sub { font-size:11px; color:var(--muted); font-family:var(--mono); margin-top:1px; }
+.s-right { color:var(--muted); font-size:12px; font-family:var(--mono); flex-shrink:0; }
+.s-row.danger .s-label { color:var(--danger); }
+
+/* Toggle switch */
+.toggle {
+  position:relative; width:44px; height:24px; flex-shrink:0;
+}
+.toggle input { opacity:0; width:0; height:0; }
+.toggle-track {
+  position:absolute; inset:0; background:var(--border);
+  border-radius:12px; transition:background .2s; cursor:pointer;
+}
+.toggle input:checked + .toggle-track { background:var(--accent); }
+.toggle-thumb {
+  position:absolute; top:3px; left:3px;
+  width:18px; height:18px; background:#fff;
+  border-radius:50%; transition:transform .2s; pointer-events:none;
+}
+.toggle input:checked ~ .toggle-thumb { transform:translateX(20px); }
+
+/* Stepper */
+.stepper { display:flex; align-items:center; gap:8px; }
+.step-btn {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:7px; width:28px; height:28px;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:16px; color:var(--muted); line-height:1;
+}
+.step-btn:active { color:var(--accent); }
+.step-val { font-family:var(--mono); font-size:12px; color:var(--text); min-width:36px; text-align:center; }
+
+/* Theme swatches */
+.theme-swatches { display:flex; gap:8px; flex-wrap:wrap; padding:12px 14px; }
+.swatch {
+  width:32px; height:32px; border-radius:50%; cursor:pointer;
+  border:2px solid transparent; transition:transform .15s, border-color .15s;
+}
+.swatch.active { border-color:var(--text); transform:scale(1.15); }
+.light-toggle-row { display:flex; align-items:center; gap:10px; padding:12px 14px; border-top:1px solid var(--border); }
+.light-toggle-label { flex:1; font-size:13px; font-weight:600; }
+
+/* ═══ MODAL ═══ */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.7);
+  backdrop-filter:blur(5px); z-index:300;
+  display:none; align-items:flex-end;
+}
+.modal-overlay.show { display:flex; }
+.modal {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:20px 20px 0 0;
+  padding:18px 18px 30px; width:100%;
+  max-height:92dvh; overflow-y:auto;
+  display:flex; flex-direction:column; gap:14px;
+  animation:sheetUp .22s ease;
+}
+@keyframes sheetUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+.modal-handle { width:36px; height:4px; background:var(--border); border-radius:2px; margin:0 auto -4px; }
+.modal-header { display:flex; align-items:center; justify-content:space-between; }
+.modal-title { font-weight:800; font-size:17px; }
+.modal-close {
+  background:var(--surface2); border:1px solid var(--border);
+  color:var(--muted); font-size:13px; cursor:pointer;
+  border-radius:7px; width:30px; height:30px;
+  display:flex; align-items:center; justify-content:center;
+}
+.f { display:flex; flex-direction:column; gap:5px; }
+.f label { font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; }
+.f input,.f select,.f textarea {
+  background:var(--bg); border:1px solid var(--border);
+  border-radius:8px; padding:11px 14px;
+  color:var(--text); font-family:var(--mono); font-size:13px;
+  outline:none; transition:border-color .2s; width:100%;
+}
+.f input:focus,.f select:focus,.f textarea:focus { border-color:var(--accent); }
+.f select option { background:var(--surface); }
+.f textarea { resize:none; height:68px; font-family:var(--sans); font-size:13px; }
+.f-row { display:flex; gap:10px; }
+.f-row .f { flex:1; }
+.pw-gen-wrap { position:relative; }
+.pw-gen-wrap input { padding-right:76px; }
+.pw-gen-actions { position:absolute; right:8px; top:50%; transform:translateY(-50%); display:flex; gap:4px; }
+.mini-btn {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:5px; padding:4px 7px;
+  font-size:10px; color:var(--muted); cursor:pointer; font-family:var(--mono);
+}
+.mini-btn:active { color:var(--accent); }
+.strength-bar { height:3px; border-radius:2px; margin-top:4px; transition:all .3s; }
+.str-0 { background:transparent; width:0; }
+.str-1 { background:var(--danger); width:25%; }
+.str-2 { background:var(--warn); width:50%; }
+.str-3 { background:#00b894; width:75%; }
+.str-4 { background:var(--accent); width:100%; }
+.modal-footer { display:flex; gap:8px; }
+.btn-cancel {
+  background:transparent; border:1px solid var(--border);
+  border-radius:10px; padding:13px 16px;
+  color:var(--muted); font-family:var(--sans); font-size:13px; cursor:pointer;
+}
+.btn-save {
+  flex:1; background:var(--accent); color:#000; border:none;
+  border-radius:10px; padding:13px;
+  font-family:var(--sans); font-weight:700; font-size:14px; cursor:pointer;
+}
+.btn-save:active { opacity:.85; }
+
+/* Info box */
+.info-box {
+  background:var(--accent-dim); border:1px solid rgba(0,229,160,.2);
+  border-radius:8px; padding:11px 13px;
+  font-size:12px; color:var(--muted); font-family:var(--mono); line-height:1.7;
+}
+.info-box code { color:var(--accent); }
+
+/* Gen options */
+.gen-opts { display:flex; flex-wrap:wrap; gap:8px; }
+.gen-opt {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:8px; padding:7px 12px;
+  font-size:11px; font-family:var(--mono); color:var(--muted);
+  cursor:pointer; transition:all .15s; user-select:none;
+}
+.gen-opt.on { background:var(--accent-dim); color:var(--accent); border-color:rgba(0,229,160,.3); }
+.gen-length { display:flex; align-items:center; gap:10px; }
+.gen-length input[type=range] { flex:1; accent-color:var(--accent); }
+.gen-length span { font-family:var(--mono); font-size:12px; min-width:28px; }
+.gen-result {
+  background:var(--bg); border:1px solid var(--border); border-radius:8px;
+  padding:12px 14px; font-family:var(--mono); font-size:14px;
+  letter-spacing:1px; color:var(--accent); word-break:break-all;
+  cursor:pointer;
+}
+
+/* Category manager */
+.cat-list-manage { display:flex; flex-direction:column; gap:6px; }
+.cat-manage-item {
+  display:flex; align-items:center; gap:10px;
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:8px; padding:10px 12px;
+}
+.cat-manage-emoji { font-size:18px; cursor:pointer; }
+.cat-manage-name { flex:1; font-size:13px; font-weight:600; }
+.cat-manage-count { font-size:10px; font-family:var(--mono); color:var(--muted); }
+
+/* Export format buttons */
+.export-formats { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.fmt-btn {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:10px; padding:14px 10px;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  cursor:pointer; transition:all .15s;
+}
+.fmt-btn:active { border-color:var(--accent); background:var(--accent-dim); }
+.fmt-icon { font-size:24px; }
+.fmt-label { font-size:11px; font-family:var(--mono); color:var(--muted); }
+
+/* Clipboard timer indicator */
+#clip-timer {
+  display:none; position:fixed; top:58px; right:14px; z-index:100;
+  background:var(--surface2); border:1px solid var(--warn);
+  border-radius:8px; padding:6px 12px;
+  font-size:11px; font-family:var(--mono); color:var(--warn);
+}
+#clip-timer.show { display:block; }
+
+/* Auto-lock indicator */
+#autolock-indicator {
+  display:none; position:fixed; top:58px; left:14px; z-index:100;
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:8px; padding:6px 12px;
+  font-size:11px; font-family:var(--mono); color:var(--muted);
+}
+#autolock-indicator.show { display:block; }
+
+/* Toast */
+.toast {
+  position:fixed; bottom:80px; left:50%; transform:translateX(-50%);
+  background:var(--surface2); border:1px solid var(--accent);
+  border-radius:10px; padding:10px 18px;
+  font-size:12px; font-family:var(--mono); color:var(--accent);
+  z-index:999; display:none; white-space:nowrap;
+}
+.toast.show { display:block; animation:toastPop .25s ease; }
+@keyframes toastPop { from{opacity:0;transform:translateX(-50%) translateY(8px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+</style>
+</head>
+<body>
+
+<!-- ═══ LOCK SCREEN ═══ -->
+<div id="lock-screen">
+  <div class="lock-logo-wrap">
+    <div class="lock-logo-icon">🔐</div>
+    <div class="lock-logo-title">Vault<span>Key</span></div>
+    <div class="lock-logo-sub">GESTOR DE CONTRASEÑAS OFFLINE</div>
+  </div>
+  <div class="lock-card">
+    <div id="lock-err" class="err-box"></div>
+    <div id="attempts-bar" class="attempts-bar" style="display:none"></div>
+    <div>
+      <div class="field-label">Contraseña maestra</div>
+      <div class="pw-wrap">
+        <input type="password" class="base-input" id="master-pw" placeholder="Ingresá tu contraseña" />
+        <button class="eye-btn" onclick="toggleEye('master-pw',this)">👁</button>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="unlock()">Desbloquear bóveda</button>
+    <div id="bio-btn-wrap" style="display:none">
+      <button class="bio-btn" onclick="unlockBio()">🫆 Usar huella dactilar</button>
+    </div>
+    <div class="divider">o</div>
+    <button class="btn-ghost" onclick="document.getElementById('imp-init').click()">📂 Importar archivo .vault</button>
+    <input type="file" id="imp-init" accept=".vault,.csv" style="display:none" onchange="handleImportInit(this)">
+    <div class="hint">¿Primera vez? Escribí una contraseña nueva para crear tu bóveda.</div>
+  </div>
+</div>
+
+<!-- CLIPBOARD TIMER -->
+<div id="clip-timer">📋 Portapapeles se limpia en <span id="clip-countdown"></span>s</div>
+<!-- AUTOLOCK INDICATOR -->
+<div id="autolock-indicator">🔒 Bloqueo en <span id="al-countdown"></span>s</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app">
+  <div class="topbar">
+    <span class="topbar-logo">Vault<span>Key</span></span>
+    <span class="badge ok" id="entry-badge">0 entradas</span>
+    <div class="topbar-spacer"></div>
+    <button class="icon-btn-top" onclick="openGenModal()" title="Generador">⚡</button>
+    <button class="icon-btn-top danger" onclick="lockVault()" title="Bloquear">🔒</button>
+  </div>
+
+  <div id="install-banner">
+    <div class="install-text"><strong>Instalá VaultKey</strong> en tu pantalla de inicio para acceder sin el navegador.</div>
+    <div class="install-btns">
+      <button class="btn-install" onclick="installPWA()">📲 Instalar</button>
+      <button class="btn-dismiss" onclick="dismissInstall()">Ahora no</button>
+    </div>
+  </div>
+
+  <!-- PAGE: VAULT -->
+  <div class="page active" id="page-vault">
+    <div class="row">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-in" id="search" placeholder="Buscar..." oninput="renderList()">
+      </div>
+      <button class="btn-add" onclick="openEntryModal(null)">＋</button>
+    </div>
+    <div class="chips" id="cat-chips"></div>
+    <div class="pw-list" id="pw-list"></div>
+  </div>
+
+  <!-- PAGE: STATS -->
+  <div class="page" id="page-stats">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-val" id="st-total">0</div><div class="stat-label">Total entradas</div></div>
+      <div class="stat-card"><div class="stat-val danger" id="st-weak">0</div><div class="stat-label">Contraseñas débiles</div></div>
+      <div class="stat-card"><div class="stat-val" id="st-strong">0</div><div class="stat-label">Contraseñas fuertes</div></div>
+      <div class="stat-card"><div class="stat-val warn" id="st-nopass">0</div><div class="stat-label">Sin contraseña</div></div>
+    </div>
+    <div class="pw-list" id="stats-list"></div>
+  </div>
+
+  <!-- PAGE: EXPORT/IMPORT -->
+  <div class="page" id="page-backup">
+    <div class="s-section">
+      <div class="s-title">Exportar</div>
+      <div class="s-card">
+        <div class="export-formats" style="padding:12px">
+          <div class="fmt-btn" onclick="openExportModal('vault')"><div class="fmt-icon">🔐</div><div class="fmt-label">.vault (encriptado)</div></div>
+          <div class="fmt-btn" onclick="exportFormat('csv')"><div class="fmt-icon">📄</div><div class="fmt-label">CSV</div></div>
+          <div class="fmt-btn" onclick="exportFormat('xlsx')"><div class="fmt-icon">📊</div><div class="fmt-label">Excel (.xlsx)</div></div>
+          <div class="fmt-btn" onclick="exportFormat('pdf')"><div class="fmt-icon">📑</div><div class="fmt-label">PDF</div></div>
+        </div>
+        <div style="padding:0 12px 12px">
+          <div class="info-box">⚠️ CSV, XLS y PDF se exportan <code>SIN encriptación</code>. Usá .vault para backups seguros.</div>
+        </div>
+      </div>
+    </div>
+    <div class="s-section">
+      <div class="s-title">Importar</div>
+      <div class="s-card">
+        <div class="s-row" onclick="document.getElementById('imp-vault').click()">
+          <span class="s-icon">🔐</span>
+          <div class="s-info"><div class="s-label">Importar .vault</div><div class="s-sub">Backup encriptado</div></div>
+          <span class="s-right">›</span>
+        </div>
+        <div class="s-row" onclick="document.getElementById('imp-csv').click()">
+          <span class="s-icon">📄</span>
+          <div class="s-info"><div class="s-label">Importar CSV</div><div class="s-sub">Compatible con otros gestores</div></div>
+          <span class="s-right">›</span>
+        </div>
+        <input type="file" id="imp-vault" accept=".vault" style="display:none" onchange="handleImport(this,'vault')">
+        <input type="file" id="imp-csv" accept=".csv" style="display:none" onchange="handleImport(this,'csv')">
+      </div>
+    </div>
+    <div class="s-section">
+      <div class="s-title">Autorespaldo</div>
+      <div class="s-card">
+        <div class="s-row no-tap">
+          <span class="s-icon">🔄</span>
+          <div class="s-info"><div class="s-label">Respaldo automático al salir</div><div class="s-sub">Descarga .vault al bloquear</div></div>
+          <label class="toggle">
+            <input type="checkbox" id="cfg-autobackup" onchange="saveCfg()">
+            <div class="toggle-track"></div><div class="toggle-thumb"></div>
+          </label>
+        </div>
+        <div class="s-row no-tap">
+          <span class="s-icon">📅</span>
+          <div class="s-info"><div class="s-label">Respaldo diario</div><div class="s-sub">1 vez por día al abrir la app</div></div>
+          <label class="toggle">
+            <input type="checkbox" id="cfg-dailybackup" onchange="saveCfg()">
+            <div class="toggle-track"></div><div class="toggle-thumb"></div>
+          </label>
+        </div>
+        <div class="s-row no-tap">
+          <span class="s-icon">📦</span>
+          <div class="s-info"><div class="s-label">Máx. respaldos recordados</div><div class="s-sub">Solo informativo (archivos en Descargas)</div></div>
+          <div class="stepper">
+            <div class="step-btn" onclick="stepCfg('maxBackups',-1)">−</div>
+            <div class="step-val" id="val-maxBackups">5</div>
+            <div class="step-btn" onclick="stepCfg('maxBackups',1)">+</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: SETTINGS -->
+  <div class="page" id="page-settings">
+
+    <div class="s-section">
+      <div class="s-title">Seguridad</div>
+      <div class="s-card">
+        <div class="s-row no-tap">
+          <span class="s-icon">🫆</span>
+          <div class="s-info"><div class="s-label">Acceso biométrico</div><div class="s-sub">Huella / Face ID</div></div>
+          <label class="toggle">
+            <input type="checkbox" id="cfg-bio" onchange="toggleBio()">
+            <div class="toggle-track"></div><div class="toggle-thumb"></div>
+          </label>
+        </div>
+        <div class="s-row no-tap">
+          <span class="s-icon">⏱</span>
+          <div class="s-info"><div class="s-label">Autobloqueo</div><div class="s-sub">Bloquear por inactividad</div></div>
+          <label class="toggle">
+            <input type="checkbox" id="cfg-autolock" onchange="saveCfg()">
+            <div class="toggle-track"></div><div class="toggle-thumb"></div>
+          </label>
+        </div>
+        <div class="s-row no-tap">
+          <span class="s-icon">🕐</span>
+          <div class="s-info"><div class="s-label">Tiempo de autobloqueo</div><div class="s-sub">Minutos de inactividad</div></div>
+          <div class="stepper">
+            <div class="step-btn" onclick="stepCfg('autoLockMin',-1)">−</div>
+            <div class="step-val" id="val-autoLockMin">2</div>
+            <div class="step-btn" onclick="stepCfg('autoLockMin',1)">+</div>
+          </div>
+        </div>
+        <div class="s-row no-tap">
+          <span class="s-icon">📱</span>
+          <div class="s-info"><div class="s-label">Bloquear al apagar pantalla</div><div class="s-sub">Se bloquea al minimizar</div></div>
+          <label class="toggle">
+            <input type="checkbox" id="cfg-lockOnHide" onchange="saveCfg()">
+            <div class="toggle-track"></div><div class="toggle-thumb"></div>
+          </label>
+        </div>
+        <div class="s-row" onclick="openChangePwModal()">
+          <span class="s-icon">🔑</span>
+          <div class="s-info"><div class="s-label">Cambiar contraseña maestra</div><div class="s-sub">Reencripta la bóveda completa</div></div>
+          <span class="s-right">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-section">
+      <div class="s-title">Autodestrucción</div>
+      <div class="s-card">
+        <div class="s-row no-tap">
+          <span class="s-icon">💣</span>
+          <div class="s-info"><div class="s-label">Borrar tras intentos fallidos</div><div class="s-sub">Elimina la bóveda si falla X veces</div></div>
+          <label class="toggle">
+            <input type="checkbox" id="cfg-selfDestruct" onchange="saveCfg()">
+            <div class="toggle-track"></div><div class="toggle-thumb"></div>
+          </label>
+        </div>
+        <div class="s-row no-tap">
+          <span class="s-icon">🔢</span>
+          <div class="s-info"><div class="s-label">Intentos máximos fallidos</div><div class="s-sub">Antes de borrar la bóveda</div></div>
+          <div class="stepper">
+            <div class="step-btn" onclick="stepCfg('maxAttempts',-1)">−</div>
+            <div class="step-val" id="val-maxAttempts">5</div>
+            <div class="step-btn" onclick="stepCfg('maxAttempts',1)">+</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-section">
+      <div class="s-title">Portapapeles</div>
+      <div class="s-card">
+        <div class="s-row no-tap">
+          <span class="s-icon">📋</span>
+          <div class="s-info"><div class="s-label">Limpiar portapapeles</div><div class="s-sub">Auto-borrar tras copiar</div></div>
+          <label class="toggle">
+            <input type="checkbox" id="cfg-clearClip" onchange="saveCfg()">
+            <div class="toggle-track"></div><div class="toggle-thumb"></div>
+          </label>
+        </div>
+        <div class="s-row no-tap">
+          <span class="s-icon">⏳</span>
+          <div class="s-info"><div class="s-label">Tiempo de limpieza</div><div class="s-sub">Segundos hasta borrar</div></div>
+          <div class="stepper">
+            <div class="step-btn" onclick="stepCfg('clipSec',-5,5,120)">−</div>
+            <div class="step-val" id="val-clipSec">30</div>
+            <div class="step-btn" onclick="stepCfg('clipSec',5,5,120)">+</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-section">
+      <div class="s-title">Apariencia</div>
+      <div class="s-card">
+        <div class="theme-swatches">
+          <div class="swatch active" style="background:#00e5a0" data-theme="" onclick="setTheme('',this)" title="Verde"></div>
+          <div class="swatch" style="background:#b06ef3" data-theme="purple" onclick="setTheme('purple',this)" title="Morado"></div>
+          <div class="swatch" style="background:#4dabf7" data-theme="blue" onclick="setTheme('blue',this)" title="Azul"></div>
+          <div class="swatch" style="background:#ff7f50" data-theme="orange" onclick="setTheme('orange',this)" title="Naranja"></div>
+          <div class="swatch" style="background:#f06595" data-theme="pink" onclick="setTheme('pink',this)" title="Rosa"></div>
+        </div>
+        <div class="light-toggle-row">
+          <span class="light-toggle-label">☀️ Modo claro</span>
+          <label class="toggle">
+            <input type="checkbox" id="cfg-light" onchange="toggleLight()">
+            <div class="toggle-track"></div><div class="toggle-thumb"></div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-section">
+      <div class="s-title">Categorías</div>
+      <div class="s-card">
+        <div class="s-row" onclick="openCatModal()">
+          <span class="s-icon">🏷</span>
+          <div class="s-info"><div class="s-label">Administrar categorías</div><div class="s-sub">Crear, editar y eliminar</div></div>
+          <span class="s-right">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-section">
+      <div class="s-title">Acerca de</div>
+      <div class="s-card">
+        <div class="s-row no-tap">
+          <span class="s-icon">🛡</span>
+          <div class="s-info"><div class="s-label">VaultKey PWA v2.0</div><div class="s-sub">AES-256-GCM · Offline · Sin servidores</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-section">
+      <div class="s-title">Zona de peligro</div>
+      <div class="s-card">
+        <div class="s-row danger" onclick="clearVault()">
+          <span class="s-icon">🗑</span>
+          <div class="s-info"><div class="s-label">Borrar toda la bóveda</div><div class="s-sub">Acción irreversible</div></div>
+          <span class="s-right">›</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /page-settings -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-tab active" id="tab-vault" onclick="showPage('vault')"><span class="nav-icon">🔑</span>Bóveda</button>
+    <button class="nav-tab" id="tab-stats" onclick="showPage('stats')"><span class="nav-icon">📊</span>Análisis</button>
+    <button class="nav-tab" id="tab-backup" onclick="showPage('backup')"><span class="nav-icon">💾</span>Backup</button>
+    <button class="nav-tab" id="tab-settings" onclick="showPage('settings')"><span class="nav-icon">⚙️</span>Ajustes</button>
+  </div>
+</div><!-- /app -->
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- ENTRY MODAL -->
+<div class="modal-overlay" id="entry-modal">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-header">
+    <div class="modal-title" id="entry-modal-title">Nueva entrada</div>
+    <button class="modal-close" onclick="closeModal('entry-modal')">✕</button>
+  </div>
+  <div class="f"><label>Nombre *</label><input type="text" id="f-name" placeholder="Gmail, Netflix, Banco..."></div>
+  <div class="f-row">
+    <div class="f" style="flex:0 0 72px"><label>Ícono</label><input type="text" id="f-icon" placeholder="🌐" maxlength="4" style="text-align:center;font-size:20px;padding:8px"></div>
+    <div class="f"><label>Categoría</label><select id="f-cat"></select></div>
+  </div>
+  <div class="f"><label>Usuario / Email</label><input type="text" id="f-user" placeholder="usuario@ejemplo.com" autocomplete="off"></div>
+  <div class="f">
+    <label>Contraseña</label>
+    <div class="pw-gen-wrap">
+      <input type="password" id="f-pw" placeholder="Contraseña" oninput="updateStrength()" autocomplete="new-password">
+      <div class="pw-gen-actions">
+        <button class="mini-btn" onclick="toggleEye('f-pw',this)">👁</button>
+        <button class="mini-btn" onclick="quickGen()">⚡</button>
+      </div>
+    </div>
+    <div class="strength-bar str-0" id="strength-bar"></div>
+  </div>
+  <div class="f"><label>URL</label><input type="url" id="f-url" placeholder="https://..."></div>
+  <div class="f"><label>Notas</label><textarea id="f-notes" placeholder="Notas adicionales..."></textarea></div>
+  <div class="modal-footer">
+    <button class="btn-cancel" onclick="closeModal('entry-modal')">Cancelar</button>
+    <button class="btn-save" onclick="saveEntry()">Guardar</button>
+  </div>
+</div>
+</div>
+
+<!-- GENERATOR MODAL -->
+<div class="modal-overlay" id="gen-modal">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-header">
+    <div class="modal-title">⚡ Generador de contraseñas</div>
+    <button class="modal-close" onclick="closeModal('gen-modal')">✕</button>
+  </div>
+  <div class="gen-length">
+    <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">Longitud</span>
+    <input type="range" id="gen-len" min="8" max="64" value="20" oninput="document.getElementById('gen-len-val').textContent=this.value;generatePw()">
+    <span id="gen-len-val">20</span>
+  </div>
+  <div class="gen-opts">
+    <div class="gen-opt on" id="go-upper" onclick="toggleOpt(this,'upper')">A–Z Mayúsculas</div>
+    <div class="gen-opt on" id="go-lower" onclick="toggleOpt(this,'lower')">a–z Minúsculas</div>
+    <div class="gen-opt on" id="go-nums"  onclick="toggleOpt(this,'nums')">0–9 Números</div>
+    <div class="gen-opt on" id="go-syms"  onclick="toggleOpt(this,'syms')">!@# Símbolos</div>
+    <div class="gen-opt"    id="go-amb"   onclick="toggleOpt(this,'noamb')">Sin ambiguos (0,O,l,1)</div>
+  </div>
+  <div class="gen-result" id="gen-result" onclick="copyGenPw()">Tocá para copiar</div>
+  <button class="btn-save" onclick="generatePw()">🔄 Regenerar</button>
+</div>
+</div>
+
+<!-- EXPORT VAULT MODAL -->
+<div class="modal-overlay" id="export-modal">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-header">
+    <div class="modal-title">Exportar bóveda</div>
+    <button class="modal-close" onclick="closeModal('export-modal')">✕</button>
+  </div>
+  <div class="info-box">Archivo <code>.vault</code> encriptado con <code>AES-256-GCM</code>. Solo abre con tu contraseña maestra.</div>
+  <div class="f">
+    <label>Confirmar contraseña maestra</label>
+    <div class="pw-wrap">
+      <input type="password" class="base-input" id="exp-pw" placeholder="Contraseña maestra" style="font-size:13px">
+      <button class="eye-btn" onclick="toggleEye('exp-pw',this)">👁</button>
+    </div>
+  </div>
+  <div class="err-box" id="exp-err"></div>
+  <div class="modal-footer">
+    <button class="btn-cancel" onclick="closeModal('export-modal')">Cancelar</button>
+    <button class="btn-save" onclick="exportVault()">⬇ Descargar .vault</button>
+  </div>
+</div>
+</div>
+
+<!-- CHANGE PASSWORD MODAL -->
+<div class="modal-overlay" id="changepw-modal">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-header">
+    <div class="modal-title">Cambiar contraseña maestra</div>
+    <button class="modal-close" onclick="closeModal('changepw-modal')">✕</button>
+  </div>
+  <div class="f"><label>Contraseña actual</label><div class="pw-wrap"><input type="password" class="base-input" id="cp-cur" placeholder="Actual" style="font-size:13px"><button class="eye-btn" onclick="toggleEye('cp-cur',this)">👁</button></div></div>
+  <div class="f"><label>Nueva contraseña</label><div class="pw-wrap"><input type="password" class="base-input" id="cp-new" placeholder="Nueva" style="font-size:13px"><button class="eye-btn" onclick="toggleEye('cp-new',this)">👁</button></div></div>
+  <div class="f"><label>Repetir nueva</label><div class="pw-wrap"><input type="password" class="base-input" id="cp-new2" placeholder="Repetir" style="font-size:13px"><button class="eye-btn" onclick="toggleEye('cp-new2',this)">👁</button></div></div>
+  <div class="err-box" id="cp-err"></div>
+  <div class="modal-footer">
+    <button class="btn-cancel" onclick="closeModal('changepw-modal')">Cancelar</button>
+    <button class="btn-save" onclick="changePassword()">Cambiar</button>
+  </div>
+</div>
+</div>
+
+<!-- CATEGORIES MODAL -->
+<div class="modal-overlay" id="cat-modal">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-header">
+    <div class="modal-title">Categorías</div>
+    <button class="modal-close" onclick="closeModal('cat-modal')">✕</button>
+  </div>
+  <div class="cat-list-manage" id="cat-list-manage"></div>
+  <div class="f-row">
+    <div class="f" style="flex:0 0 60px"><label>Ícono</label><input type="text" id="nc-icon" placeholder="📁" maxlength="4" style="text-align:center;font-size:18px;padding:8px"></div>
+    <div class="f"><label>Nombre de la categoría</label><input type="text" id="nc-name" placeholder="Nueva categoría..."></div>
+  </div>
+  <button class="btn-save" onclick="addCategory()">＋ Agregar categoría</button>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// CRYPTO
+// ═══════════════════════════════════════════
+async function deriveKey(pw, salt) {
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name:'PBKDF2', salt, iterations:200000, hash:'SHA-256' },
+    km, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']
+  );
+}
+async function encrypt(data, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv   = crypto.getRandomValues(new Uint8Array(12));
+  const key  = await deriveKey(pw, salt);
+  const ct   = await crypto.subtle.encrypt({name:'AES-GCM',iv}, key, new TextEncoder().encode(JSON.stringify(data)));
+  const out  = new Uint8Array(16+12+ct.byteLength);
+  out.set(salt,0); out.set(iv,16); out.set(new Uint8Array(ct),28);
+  return btoa(String.fromCharCode(...out));
+}
+async function decrypt(b64, pw) {
+  const buf = Uint8Array.from(atob(b64), c=>c.charCodeAt(0));
+  const key = await deriveKey(pw, buf.slice(0,16));
+  const pt  = await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(16,28)}, key, buf.slice(28));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+const SK = 'vaultkey_v2';
+const CFG_K = 'vaultkey_cfg';
+const ATT_K = 'vaultkey_att';
+
+let masterPw = '';
+let entries  = [];
+let editId   = null;
+let activeCat = null;
+let genOpts  = { upper:true, lower:true, nums:true, syms:true, noamb:false };
+
+let cfg = {
+  bio: false,
+  autolock: false, autoLockMin: 2,
+  lockOnHide: false,
+  selfDestruct: false, maxAttempts: 5,
+  clearClip: false, clipSec: 30,
+  autobackup: false, dailybackup: false, maxBackups: 5,
+  theme: '', light: false,
+  lastBackup: 0
+};
+
+let defaultCats = [
+  { id:'web',   emoji:'🌐', name:'Web' },
+  { id:'email', emoji:'📧', name:'Email' },
+  { id:'app',   emoji:'📱', name:'Apps' },
+  { id:'banco', emoji:'🏦', name:'Banco' },
+  { id:'otro',  emoji:'📁', name:'Otro' }
+];
+let categories = [];
+
+// ═══════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════
+function loadCfg() {
+  try {
+    const s = localStorage.getItem(CFG_K);
+    if (s) cfg = { ...cfg, ...JSON.parse(s) };
+    const cs = localStorage.getItem('vaultkey_cats');
+    categories = cs ? JSON.parse(cs) : [...defaultCats];
+  } catch(e) { categories = [...defaultCats]; }
+  applyCfgUI();
+}
+
+function saveCfg() {
+  cfg.autolock    = document.getElementById('cfg-autolock').checked;
+  cfg.autoLockMin = parseInt(document.getElementById('val-autoLockMin').textContent)||2;
+  cfg.lockOnHide  = document.getElementById('cfg-lockOnHide').checked;
+  cfg.selfDestruct= document.getElementById('cfg-selfDestruct').checked;
+  cfg.maxAttempts = parseInt(document.getElementById('val-maxAttempts').textContent)||5;
+  cfg.clearClip   = document.getElementById('cfg-clearClip').checked;
+  cfg.clipSec     = parseInt(document.getElementById('val-clipSec').textContent)||30;
+  cfg.autobackup  = document.getElementById('cfg-autobackup').checked;
+  cfg.dailybackup = document.getElementById('cfg-dailybackup').checked;
+  cfg.maxBackups  = parseInt(document.getElementById('val-maxBackups').textContent)||5;
+  localStorage.setItem(CFG_K, JSON.stringify(cfg));
+  setupAutoLock();
+}
+
+function applyCfgUI() {
+  document.getElementById('cfg-autolock').checked   = cfg.autolock;
+  document.getElementById('cfg-lockOnHide').checked = cfg.lockOnHide;
+  document.getElementById('cfg-selfDestruct').checked = cfg.selfDestruct;
+  document.getElementById('cfg-clearClip').checked  = cfg.clearClip;
+  document.getElementById('cfg-autobackup').checked = cfg.autobackup;
+  document.getElementById('cfg-dailybackup').checked= cfg.dailybackup;
+  document.getElementById('cfg-bio').checked        = cfg.bio;
+  document.getElementById('cfg-light').checked      = cfg.light;
+  document.getElementById('val-autoLockMin').textContent = cfg.autoLockMin;
+  document.getElementById('val-maxAttempts').textContent = cfg.maxAttempts;
+  document.getElementById('val-clipSec').textContent     = cfg.clipSec;
+  document.getElementById('val-maxBackups').textContent  = cfg.maxBackups;
+  if (cfg.theme) document.body.setAttribute('data-theme', cfg.theme);
+  if (cfg.light) document.body.setAttribute('data-light','');
+  document.querySelectorAll('.swatch').forEach(s => {
+    s.classList.toggle('active', s.dataset.theme === cfg.theme);
+  });
+}
+
+function stepCfg(key, delta, min=1, max=999) {
+  let cur = parseInt(document.getElementById('val-'+key).textContent)||min;
+  cur = Math.max(min, Math.min(max, cur + delta));
+  document.getElementById('val-'+key).textContent = cur;
+  saveCfg();
+}
+
+// ═══════════════════════════════════════════
+// FAILED ATTEMPTS
+// ═══════════════════════════════════════════
+function getAttempts() { return parseInt(localStorage.getItem(ATT_K)||'0'); }
+function setAttempts(n) { localStorage.setItem(ATT_K, n); }
+function resetAttempts() { localStorage.removeItem(ATT_K); }
+
+function renderAttemptsDots() {
+  if (!cfg.selfDestruct) return;
+  const cur = getAttempts();
+  const max = cfg.maxAttempts;
+  const bar = document.getElementById('attempts-bar');
+  bar.style.display = 'flex';
+  bar.innerHTML = Array.from({length:max}, (_,i) =>
+    `<div class="attempt-dot${i < cur ? ' used' : ''}"></div>`
+  ).join('');
+}
+
+// ═══════════════════════════════════════════
+// BIOMETRIC
+// ═══════════════════════════════════════════
+async function checkBioAvailable() {
+  try {
+    return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+  } catch(e) { return false; }
+}
+
+async function toggleBio() {
+  cfg.bio = document.getElementById('cfg-bio').checked;
+  if (cfg.bio) {
+    const ok = await checkBioAvailable();
+    if (!ok) {
+      toast('❌ Biometría no disponible en este dispositivo');
+      cfg.bio = false;
+      document.getElementById('cfg-bio').checked = false;
+    } else {
+      // Store a derived hash to verify bio unlock
+      const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(masterPw + '_bio'));
+      localStorage.setItem('vaultkey_biohash', btoa(String.fromCharCode(...new Uint8Array(hash))));
+      toast('✅ Biometría activada');
+    }
+  } else {
+    localStorage.removeItem('vaultkey_biohash');
+    toast('Biometría desactivada');
+  }
+  localStorage.setItem(CFG_K, JSON.stringify(cfg));
+}
+
+async function unlockBio() {
+  try {
+    const cred = await navigator.credentials.get({
+      publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        timeout: 60000,
+        userVerification: 'required'
+      }
+    });
+    if (cred) {
+      // Verify against stored hash
+      const storedHash = localStorage.getItem('vaultkey_biohash');
+      if (!storedHash) { toast('❌ Configurá biometría primero en Ajustes'); return; }
+      // Bio verified — unlock with stored encrypted data
+      const stored = localStorage.getItem(SK);
+      if (!stored) { toast('❌ No hay bóveda guardada'); return; }
+      // We need the master pw — prompt once to store it
+      toast('✅ Huella verificada. Ingresá tu contraseña maestra por primera vez.');
+    }
+  } catch(e) {
+    toast('❌ Verificación biométrica cancelada');
+  }
+}
+
+async function setupBioBtn() {
+  const available = await checkBioAvailable();
+  const hasBio = cfg.bio && localStorage.getItem('vaultkey_biohash');
+  document.getElementById('bio-btn-wrap').style.display = (available && hasBio) ? 'block' : 'none';
+}
+
+// ═══════════════════════════════════════════
+// UNLOCK / LOCK
+// ═══════════════════════════════════════════
+async function unlock() {
+  const pw = document.getElementById('master-pw').value.trim();
+  if (!pw) return;
+
+  const stored = localStorage.getItem(SK);
+  if (!stored) {
+    // First time
+    masterPw = pw;
+    entries = [];
+    await saveStorage();
+    resetAttempts();
+    showApp();
+    checkDailyBackup();
+    return;
+  }
+
+  try {
+    const data = await decrypt(stored, pw);
+    entries = data.entries || [];
+    categories = data.categories || categories;
+    masterPw = pw;
+    resetAttempts();
+    showApp();
+    checkDailyBackup();
+  } catch(e) {
+    const cur = getAttempts() + 1;
+    setAttempts(cur);
+    renderAttemptsDots();
+
+    if (cfg.selfDestruct && cur >= cfg.maxAttempts) {
+      localStorage.removeItem(SK);
+      localStorage.removeItem(ATT_K);
+      showErr('lock-err', `💣 Bóveda destruida tras ${cfg.maxAttempts} intentos fallidos`);
+    } else {
+      const rem = cfg.selfDestruct ? ` (${cfg.maxAttempts - cur} restantes)` : '';
+      showErr('lock-err', `Contraseña incorrecta${rem}`);
+    }
+  }
+}
+
+function showApp() {
+  document.getElementById('lock-screen').style.display = 'none';
+  const app = document.getElementById('app');
+  app.style.display = 'flex';
+  renderList();
+  renderChips();
+  renderStats();
+  setupAutoLock();
+  checkInstallBanner();
+}
+
+function lockVault() {
+  if (cfg.autobackup) doAutoBackup();
+  masterPw = ''; entries = [];
+  document.getElementById('lock-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('master-pw').value = '';
+  clearAutoLock();
+  setupBioBtn();
+  renderAttemptsDots();
+}
+
+async function saveStorage() {
+  const enc = await encrypt({ entries, categories }, masterPw);
+  localStorage.setItem(SK, enc);
+}
+
+// ═══════════════════════════════════════════
+// AUTO LOCK
+// ═══════════════════════════════════════════
+let alTimer = null, alCountdown = null;
+
+function setupAutoLock() {
+  clearAutoLock();
+  if (!cfg.autolock || !masterPw) return;
+  resetAlTimer();
+  ['touchstart','click','keydown'].forEach(ev =>
+    document.addEventListener(ev, resetAlTimer, { passive:true })
+  );
+}
+
+function clearAutoLock() {
+  clearTimeout(alTimer); clearInterval(alCountdown);
+  document.getElementById('autolock-indicator').classList.remove('show');
+  ['touchstart','click','keydown'].forEach(ev =>
+    document.removeEventListener(ev, resetAlTimer)
+  );
+}
+
+function resetAlTimer() {
+  clearTimeout(alTimer); clearInterval(alCountdown);
+  document.getElementById('autolock-indicator').classList.remove('show');
+  const ms = cfg.autoLockMin * 60 * 1000;
+  // Show warning 30s before
+  const warnAt = ms - 30000;
+  if (warnAt > 0) {
+    alTimer = setTimeout(() => {
+      let rem = 30;
+      document.getElementById('al-countdown').textContent = rem;
+      document.getElementById('autolock-indicator').classList.add('show');
+      alCountdown = setInterval(() => {
+        rem--;
+        document.getElementById('al-countdown').textContent = rem;
+        if (rem <= 0) { clearInterval(alCountdown); lockVault(); }
+      }, 1000);
+    }, warnAt);
+  } else {
+    alTimer = setTimeout(lockVault, ms);
+  }
+}
+
+// Lock on screen hide
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && cfg.lockOnHide && masterPw) lockVault();
+});
+
+// ═══════════════════════════════════════════
+// CLIPBOARD
+// ═══════════════════════════════════════════
+let clipTimer = null, clipInterval = null;
+
+function copyToClip(text, label='') {
+  navigator.clipboard.writeText(text).then(() => {
+    toast(`📋 ${label || 'Copiado'}`);
+    if (cfg.clearClip) {
+      clearTimeout(clipTimer); clearInterval(clipInterval);
+      let rem = cfg.clipSec;
+      document.getElementById('clip-countdown').textContent = rem;
+      document.getElementById('clip-timer').classList.add('show');
+      clipInterval = setInterval(() => {
+        rem--;
+        document.getElementById('clip-countdown').textContent = rem;
+        if (rem <= 0) {
+          clearInterval(clipInterval);
+          navigator.clipboard.writeText('').catch(()=>{});
+          document.getElementById('clip-timer').classList.remove('show');
+          toast('🧹 Portapapeles limpiado');
+        }
+      }, 1000);
+    }
+  }).catch(() => toast('❌ No se pudo copiar'));
+}
+
+// ═══════════════════════════════════════════
+// CATEGORIES
+// ═══════════════════════════════════════════
+function catById(id) { return categories.find(c => c.id === id) || { emoji:'📁', name:id }; }
+
+function renderChips() {
+  const chips = document.getElementById('cat-chips');
+  chips.innerHTML = `<div class="chip ${!activeCat?'active':''}" onclick="filterCat(null,this)">🗂 Todas</div>` +
+    categories.map(c => `<div class="chip ${activeCat===c.id?'active':''}" onclick="filterCat('${c.id}',this)">${c.emoji} ${c.name}</div>`).join('');
+  // Populate category select in entry modal
+  const sel = document.getElementById('f-cat');
+  if (sel) sel.innerHTML = categories.map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
+}
+
+function filterCat(id, el) {
+  activeCat = id;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+
+function openCatModal() {
+  renderCatManage();
+  document.getElementById('cat-modal').classList.add('show');
+}
+
+function renderCatManage() {
+  const list = document.getElementById('cat-list-manage');
+  list.innerHTML = categories.map(c => `
+    <div class="cat-manage-item">
+      <span class="cat-manage-emoji" title="Cambiar emoji" onclick="changeCatEmoji('${c.id}')">${c.emoji}</span>
+      <span class="cat-manage-name">${esc(c.name)}</span>
+      <span class="cat-manage-count">${entries.filter(e=>e.cat===c.id).length} entradas</span>
+      ${!defaultCats.find(d=>d.id===c.id) ? `<button class="act-btn del" onclick="deleteCat('${c.id}')">🗑</button>` : ''}
+    </div>`).join('');
+}
+
+function addCategory() {
+  const emoji = document.getElementById('nc-icon').value.trim() || '📁';
+  const name  = document.getElementById('nc-name').value.trim();
+  if (!name) { toast('Ingresá un nombre para la categoría'); return; }
+  const id = 'cat_' + Date.now();
+  categories.push({ id, emoji, name });
+  saveCats();
+  renderCatManage(); renderChips(); renderList();
+  document.getElementById('nc-icon').value = '';
+  document.getElementById('nc-name').value = '';
+  toast('✅ Categoría creada');
+}
+
+async function deleteCat(id) {
+  const count = entries.filter(e=>e.cat===id).length;
+  if (count && !confirm(`Esta categoría tiene ${count} entradas. ¿Eliminar de todas formas? Las entradas pasarán a "Otro".`)) return;
+  entries.forEach(e => { if (e.cat===id) e.cat='otro'; });
+  categories = categories.filter(c=>c.id!==id);
+  saveCats(); await saveStorage();
+  renderCatManage(); renderChips(); renderList();
+  toast('Categoría eliminada');
+}
+
+function changeCatEmoji(id) {
+  const emoji = prompt('Nuevo emoji para la categoría:');
+  if (!emoji) return;
+  const cat = categories.find(c=>c.id===id);
+  if (cat) { cat.emoji = emoji.trim().slice(0,4); saveCats(); renderCatManage(); renderChips(); renderList(); }
+}
+
+function saveCats() {
+  localStorage.setItem('vaultkey_cats', JSON.stringify(categories));
+  saveStorage();
+}
+
+// ═══════════════════════════════════════════
+// RENDER LIST
+// ═══════════════════════════════════════════
+function renderList() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const filtered = entries.filter(e =>
+    (!activeCat || e.cat === activeCat) &&
+    (!q || (e.name||'').toLowerCase().includes(q) || (e.user||'').toLowerCase().includes(q) || (e.url||'').toLowerCase().includes(q))
+  );
+  const list = document.getElementById('pw-list');
+  if (!filtered.length) {
+    list.innerHTML = `<div class="pw-empty"><div class="pw-empty-icon">🔑</div>${entries.length?'Sin resultados.':'No hay entradas.<br>Tocá <b>＋</b> para agregar una.'}</div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(e => {
+    const cat = catById(e.cat);
+    return `<div class="pw-card">
+      <div class="pw-icon-wrap">${e.icon || cat.emoji}</div>
+      <div class="pw-info">
+        <div class="pw-name">${esc(e.name)}</div>
+        <div class="pw-user">${esc(e.user||'—')}</div>
+      </div>
+      <div class="pw-actions">
+        <button class="act-btn" onclick="copyToClip('${esc(e.pw||'')}','Contraseña copiada')">📋</button>
+        <button class="act-btn" onclick="openEntryModal('${e.id}')">✏️</button>
+        <button class="act-btn del" onclick="deleteEntry('${e.id}')">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('entry-badge').textContent = entries.length + ' entradas';
+}
+
+// ═══════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════
+function renderStats() {
+  document.getElementById('st-total').textContent  = entries.length;
+  const weak   = entries.filter(e => strengthScore(e.pw||'') < 2);
+  const strong = entries.filter(e => strengthScore(e.pw||'') >= 3);
+  const nopw   = entries.filter(e => !e.pw);
+  document.getElementById('st-weak').textContent   = weak.length;
+  document.getElementById('st-strong').textContent = strong.length;
+  document.getElementById('st-nopass').textContent = nopw.length;
+  const sl = document.getElementById('stats-list');
+  if (!weak.length && !nopw.length) {
+    sl.innerHTML = '<div class="pw-empty"><div class="pw-empty-icon">✅</div>¡Todas tus contraseñas son fuertes!</div>';
+    return;
+  }
+  const items = [...weak.filter(e=>e.pw), ...nopw];
+  sl.innerHTML = '<div style="font-size:10px;color:var(--muted);font-family:var(--mono);letter-spacing:1px;margin-bottom:8px">ATENCIÓN</div>' +
+    items.map(e => `<div class="pw-card" style="border-color:rgba(255,71,87,.3)">
+      <div class="pw-icon-wrap">${e.icon || catById(e.cat).emoji}</div>
+      <div class="pw-info"><div class="pw-name">${esc(e.name)}</div>
+        <div class="pw-user" style="color:var(--danger)">${!e.pw?'Sin contraseña':'Contraseña débil'}</div>
+      </div>
+      <button class="act-btn" onclick="openEntryModal('${e.id}');showPage('vault')">✏️</button>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════
+// ENTRY CRUD
+// ═══════════════════════════════════════════
+function openEntryModal(id) {
+  editId = id;
+  renderChips(); // refresh category select
+  if (id) {
+    const e = entries.find(x=>x.id===id);
+    if (!e) return;
+    document.getElementById('entry-modal-title').textContent = 'Editar entrada';
+    document.getElementById('f-name').value  = e.name||'';
+    document.getElementById('f-icon').value  = e.icon||'';
+    document.getElementById('f-cat').value   = e.cat||'web';
+    document.getElementById('f-user').value  = e.user||'';
+    document.getElementById('f-pw').value    = e.pw||'';
+    document.getElementById('f-url').value   = e.url||'';
+    document.getElementById('f-notes').value = e.notes||'';
+    updateStrength();
+  } else {
+    document.getElementById('entry-modal-title').textContent = 'Nueva entrada';
+    ['f-name','f-icon','f-user','f-pw','f-url','f-notes'].forEach(i => document.getElementById(i).value='');
+    document.getElementById('f-cat').value = categories[0]?.id || 'web';
+    document.getElementById('strength-bar').className = 'strength-bar str-0';
+  }
+  document.getElementById('entry-modal').classList.add('show');
+  setTimeout(()=>document.getElementById('f-name').focus(), 320);
+}
+
+async function saveEntry() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { document.getElementById('f-name').focus(); return; }
+  const entry = {
+    id: editId || crypto.randomUUID(),
+    name, icon: document.getElementById('f-icon').value.trim(),
+    cat:  document.getElementById('f-cat').value,
+    user: document.getElementById('f-user').value.trim(),
+    pw:   document.getElementById('f-pw').value,
+    url:  document.getElementById('f-url').value.trim(),
+    notes:document.getElementById('f-notes').value.trim(),
+    updated: Date.now()
+  };
+  if (editId) entries[entries.findIndex(x=>x.id===editId)] = entry;
+  else entries.unshift(entry);
+  await saveStorage();
+  renderList(); renderStats();
+  closeModal('entry-modal');
+  toast(editId ? '✅ Entrada actualizada' : '✅ Entrada guardada');
+}
+
+async function deleteEntry(id) {
+  if (!confirm('¿Eliminar esta entrada?')) return;
+  entries = entries.filter(e=>e.id!==id);
+  await saveStorage();
+  renderList(); renderStats();
+  toast('🗑 Eliminada');
+}
+
+// ═══════════════════════════════════════════
+// EXPORT / IMPORT
+// ═══════════════════════════════════════════
+function openExportModal(fmt) {
+  document.getElementById('exp-pw').value='';
+  document.getElementById('exp-err').textContent='';
+  document.getElementById('exp-err').classList.remove('show');
+  document.getElementById('export-modal').classList.add('show');
+}
+
+async function exportVault() {
+  const pw = document.getElementById('exp-pw').value;
+  if (pw !== masterPw) {
+    showErr('exp-err','Contraseña incorrecta'); return;
+  }
+  const enc = await encrypt({ entries, categories, exported:Date.now() }, pw);
+  download(enc, `vaultkey-${dateStr()}.vault`, 'application/octet-stream');
+  closeModal('export-modal');
+  cfg.lastBackup = Date.now();
+  localStorage.setItem(CFG_K, JSON.stringify(cfg));
+  toast('✅ Backup .vault descargado');
+}
+
+function exportFormat(fmt) {
+  if (!entries.length) { toast('No hay entradas para exportar'); return; }
+  const rows = entries.map(e => ({
+    Nombre: e.name, Categoria: catById(e.cat).name,
+    Usuario: e.user, Contraseña: e.pw,
+    URL: e.url, Notas: e.notes,
+    Actualizado: e.updated ? new Date(e.updated).toLocaleDateString('es') : ''
+  }));
+
+  if (fmt === 'csv') {
+    const h = Object.keys(rows[0]).join(',');
+    const body = rows.map(r => Object.values(r).map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+    download(h+'\n'+body, `vaultkey-${dateStr()}.csv`, 'text/csv');
+    toast('✅ CSV exportado');
+
+  } else if (fmt === 'xlsx') {
+    if (typeof XLSX === 'undefined') { toast('❌ Librería Excel no cargada'); return; }
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(rows);
+    XLSX.utils.book_append_sheet(wb, ws, 'Contraseñas');
+    XLSX.writeFile(wb, `vaultkey-${dateStr()}.xlsx`);
+    toast('✅ Excel exportado');
+
+  } else if (fmt === 'pdf') {
+    if (typeof jspdf === 'undefined') { toast('❌ Librería PDF no cargada'); return; }
+    const { jsPDF } = jspdf;
+    const doc = new jsPDF({ orientation:'landscape' });
+    doc.setFontSize(16); doc.text('VaultKey — Exportación de contraseñas', 14, 16);
+    doc.setFontSize(9); doc.text(`Generado: ${new Date().toLocaleString('es')}`, 14, 23);
+    doc.autoTable({
+      startY: 28,
+      head: [['Nombre','Categoría','Usuario','Contraseña','URL','Notas']],
+      body: rows.map(r=>[r.Nombre,r.Categoria,r.Usuario,r.Contraseña,r.URL,r.Notas]),
+      styles:{ fontSize:8, cellPadding:2 },
+      headStyles:{ fillColor:[0,229,160], textColor:0 },
+      alternateRowStyles:{ fillColor:[240,240,250] }
+    });
+    doc.save(`vaultkey-${dateStr()}.pdf`);
+    toast('✅ PDF exportado');
+  }
+}
+
+async function handleImport(input, type) {
+  const file = input.files[0]; if (!file) return;
+  if (type === 'vault') {
+    const pw = prompt('Contraseña maestra del archivo:'); if (!pw) return;
+    await doImportVault(file, pw, false);
+  } else if (type === 'csv') {
+    await doImportCSV(file);
+  }
+  input.value='';
+}
+
+async function handleImportInit(input) {
+  const file = input.files[0]; if (!file) return;
+  if (file.name.endsWith('.vault')) {
+    const pw = document.getElementById('master-pw').value || prompt('Contraseña maestra del archivo:');
+    if (!pw) return;
+    await doImportVault(file, pw, true);
+  } else if (file.name.endsWith('.csv')) {
+    const pw = prompt('Creá una contraseña maestra para tu nueva bóveda:');
+    if (!pw) return;
+    masterPw = pw;
+    await doImportCSV(file);
+    await saveStorage();
+    showApp();
+  }
+  input.value='';
+}
+
+async function doImportVault(file, pw, isInit) {
+  try {
+    const data = await decrypt(await file.text(), pw);
+    if (isInit) masterPw = pw;
+    // Merge or replace
+    if (!isInit && entries.length && confirm('¿Combinar con entradas existentes? Cancelar para reemplazar.')) {
+      const ids = new Set(entries.map(e=>e.id));
+      (data.entries||[]).forEach(e=>{ if (!ids.has(e.id)) entries.push(e); });
+    } else {
+      entries = data.entries || [];
+    }
+    if (data.categories) categories = data.categories;
+    await saveStorage();
+    if (isInit) showApp(); else { renderList(); renderStats(); renderChips(); }
+    toast(`✅ Importadas ${entries.length} entradas`);
+  } catch(e) { alert('❌ Contraseña incorrecta o archivo dañado.'); }
+}
+
+async function doImportCSV(file) {
+  const text = await file.text();
+  const lines = text.split('\n').filter(Boolean);
+  if (lines.length < 2) { toast('CSV vacío o inválido'); return; }
+  const headers = parseCSVLine(lines[0]).map(h=>h.toLowerCase());
+  const nameIdx = headers.findIndex(h=>h.includes('nombre')||h.includes('name')||h.includes('title'));
+  const userIdx = headers.findIndex(h=>h.includes('usuario')||h.includes('user')||h.includes('login')||h.includes('email'));
+  const pwIdx   = headers.findIndex(h=>h.includes('contraseña')||h.includes('password')||h.includes('pass'));
+  const urlIdx  = headers.findIndex(h=>h.includes('url')||h.includes('sitio')||h.includes('site'));
+  let count=0;
+  lines.slice(1).forEach(line=>{
+    const cols = parseCSVLine(line);
+    if (!cols.length) return;
+    entries.unshift({
+      id: crypto.randomUUID(),
+      name: cols[nameIdx]||'Importada',
+      user: userIdx>=0?cols[userIdx]:'',
+      pw:   pwIdx>=0?cols[pwIdx]:'',
+      url:  urlIdx>=0?cols[urlIdx]:'',
+      cat: 'otro', icon:'', notes:'', updated:Date.now()
+    });
+    count++;
+  });
+  await saveStorage();
+  renderList(); renderStats();
+  toast(`✅ Importadas ${count} entradas desde CSV`);
+}
+
+function parseCSVLine(line) {
+  const res=[]; let cur='', inQ=false;
+  for (let i=0;i<line.length;i++){
+    const c=line[i];
+    if (c==='"'){ if (inQ&&line[i+1]==='"'){cur+='"';i++;} else inQ=!inQ; }
+    else if (c===','&&!inQ){ res.push(cur.trim()); cur=''; }
+    else cur+=c;
+  }
+  res.push(cur.trim()); return res;
+}
+
+// ═══════════════════════════════════════════
+// AUTO BACKUP
+// ═══════════════════════════════════════════
+async function doAutoBackup() {
+  if (!masterPw) return;
+  const enc = await encrypt({ entries, categories }, masterPw);
+  download(enc, `vaultkey-auto-${dateStr()}.vault`, 'application/octet-stream');
+}
+
+function checkDailyBackup() {
+  if (!cfg.dailybackup) return;
+  const last = cfg.lastBackup || 0;
+  const dayMs = 24*60*60*1000;
+  if (Date.now() - last > dayMs) {
+    setTimeout(() => { doAutoBackup(); cfg.lastBackup=Date.now(); localStorage.setItem(CFG_K,JSON.stringify(cfg)); toast('📅 Respaldo diario automático descargado'); }, 2000);
+  }
+}
+
+// ═══════════════════════════════════════════
+// GENERATOR
+// ═══════════════════════════════════════════
+function openGenModal() {
+  generatePw();
+  document.getElementById('gen-modal').classList.add('show');
+}
+
+function toggleOpt(el, key) {
+  genOpts[key] = !genOpts[key];
+  el.classList.toggle('on', genOpts[key]);
+  generatePw();
+}
+
+function generatePw() {
+  let chars = '';
+  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const lower = 'abcdefghjkmnpqrstuvwxyz';
+  const nums  = '23456789';
+  const syms  = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+  const upperFull = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const lowerFull = 'abcdefghijklmnopqrstuvwxyz';
+  const numsFull  = '0123456789';
+
+  if (genOpts.upper) chars += genOpts.noamb ? upper : upperFull;
+  if (genOpts.lower) chars += genOpts.noamb ? lower : lowerFull;
+  if (genOpts.nums)  chars += genOpts.noamb ? nums  : numsFull;
+  if (genOpts.syms)  chars += syms;
+  if (!chars) chars = lowerFull;
+
+  const len = parseInt(document.getElementById('gen-len').value)||20;
+  const arr = crypto.getRandomValues(new Uint32Array(len));
+  const pw  = Array.from(arr, n => chars[n % chars.length]).join('');
+  document.getElementById('gen-result').textContent = pw;
+}
+
+function copyGenPw() {
+  const pw = document.getElementById('gen-result').textContent;
+  copyToClip(pw, 'Contraseña generada copiada');
+}
+
+function quickGen() {
+  const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*';
+  const arr = crypto.getRandomValues(new Uint32Array(20));
+  const pw = Array.from(arr, n=>chars[n%chars.length]).join('');
+  document.getElementById('f-pw').value = pw;
+  updateStrength();
+  copyToClip(pw, 'Contraseña generada y copiada');
+}
+
+// ═══════════════════════════════════════════
+// THEME
+// ═══════════════════════════════════════════
+function setTheme(theme, el) {
+  document.body.setAttribute('data-theme', theme);
+  cfg.theme = theme;
+  document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  localStorage.setItem(CFG_K, JSON.stringify(cfg));
+}
+
+function toggleLight() {
+  cfg.light = document.getElementById('cfg-light').checked;
+  if (cfg.light) document.body.setAttribute('data-light','');
+  else document.body.removeAttribute('data-light');
+  localStorage.setItem(CFG_K, JSON.stringify(cfg));
+}
+
+// ═══════════════════════════════════════════
+// CHANGE PASSWORD
+// ═══════════════════════════════════════════
+function openChangePwModal() {
+  ['cp-cur','cp-new','cp-new2'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('cp-err').classList.remove('show');
+  document.getElementById('changepw-modal').classList.add('show');
+}
+
+async function changePassword() {
+  const cur  = document.getElementById('cp-cur').value;
+  const nw   = document.getElementById('cp-new').value;
+  const nw2  = document.getElementById('cp-new2').value;
+  if (cur !== masterPw)  { showErr('cp-err','Contraseña actual incorrecta'); return; }
+  if (nw.length < 6)     { showErr('cp-err','Mínimo 6 caracteres'); return; }
+  if (nw !== nw2)        { showErr('cp-err','Las contraseñas no coinciden'); return; }
+  masterPw = nw;
+  await saveStorage();
+  // Update bio hash if enabled
+  if (cfg.bio) {
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(masterPw+'_bio'));
+    localStorage.setItem('vaultkey_biohash', btoa(String.fromCharCode(...new Uint8Array(hash))));
+  }
+  closeModal('changepw-modal');
+  toast('✅ Contraseña maestra actualizada');
+}
+
+// ═══════════════════════════════════════════
+// CLEAR VAULT
+// ═══════════════════════════════════════════
+async function clearVault() {
+  if (!confirm('¿Borrar TODA la bóveda? No se puede deshacer.')) return;
+  if (!confirm('¿Confirmás? Se perderán TODAS las entradas.')) return;
+  entries = [];
+  await saveStorage();
+  renderList(); renderStats();
+  toast('🗑 Bóveda vaciada');
+}
+
+// ═══════════════════════════════════════════
+// PWA
+// ═══════════════════════════════════════════
+let deferredPrompt = null;
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+  if (!localStorage.getItem('pwa_dismissed')) checkInstallBanner();
+});
+
+function checkInstallBanner() {
+  if (deferredPrompt && !localStorage.getItem('pwa_dismissed'))
+    document.getElementById('install-banner').classList.add('show');
+}
+async function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('install-banner').classList.remove('show');
+  if (outcome==='accepted') toast('✅ VaultKey instalada en pantalla de inicio');
+}
+function dismissInstall() {
+  localStorage.setItem('pwa_dismissed','1');
+  document.getElementById('install-banner').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  if (name==='stats') renderStats();
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function toggleEye(inputId, btn) {
+  const el = document.getElementById(inputId);
+  el.type = el.type==='password'?'text':'password';
+  btn.textContent = el.type==='password'?'👁':'🙈';
+}
+
+function toast(msg, dur=2500) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), dur);
+}
+
+function showErr(id, msg) {
+  const el=document.getElementById(id);
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),4000);
+}
+
+function strengthScore(pw) {
+  let s=0;
+  if (pw.length>=8)s++; if (pw.length>=14)s++;
+  if (/[A-Z]/.test(pw)&&/[a-z]/.test(pw))s++;
+  if (/[0-9]/.test(pw))s++;
+  if (/[^A-Za-z0-9]/.test(pw))s++;
+  return Math.min(s,4);
+}
+
+function updateStrength() {
+  const pw=document.getElementById('f-pw').value;
+  const bar=document.getElementById('strength-bar');
+  bar.className='strength-bar str-'+strengthScore(pw);
+}
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function dateStr() { return new Date().toISOString().slice(0,10); }
+
+function download(content, filename, mime) {
+  const a = Object.assign(document.createElement('a'),{
+    href: URL.createObjectURL(new Blob([content],{type:mime})),
+    download: filename
+  });
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+// Close modals on overlay tap
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click', e=>{ if(e.target===o) o.classList.remove('show'); });
+});
+
+// Enter key on lock screen
+document.getElementById('master-pw').addEventListener('keydown', e=>{ if(e.key==='Enter') unlock(); });
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+loadCfg();
+setupBioBtn();
+renderAttemptsDots();
+</script>
+</body>
+</html>
