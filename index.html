@@ -5,560 +5,885 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>VaultKey</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#00e5a0">
+<meta name="theme-color" content="#00c97a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="VaultKey">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
-
-<!-- SheetJS for Excel export -->
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Google+Sans+Display:wght@400;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<!-- jsPDF for PDF export -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 
 <style>
+/* ── MD3 TOKENS ── */
 :root {
-  --bg: #0d0d1a;
-  --surface: #13131f;
-  --surface2: #1c1c2e;
-  --surface3: #242436;
-  --border: #2e2e45;
-  --accent: #00e5a0;
-  --accent-dim: rgba(0,229,160,0.12);
-  --accent2: #7c6af7;
-  --danger: #ff4757;
-  --warn: #ffa502;
-  --text: #eaeaf5;
-  --muted: #6b6b90;
-  --mono: 'Space Mono', monospace;
-  --sans: 'Syne', sans-serif;
-  --radius: 12px;
+  --md-sys-color-primary: #00c97a;
+  --md-sys-color-primary-container: #00c97a1a;
+  --md-sys-color-on-primary: #003920;
+  --md-sys-color-secondary: #6750a4;
+  --md-sys-color-surface: #1a1a28;
+  --md-sys-color-surface-variant: #222235;
+  --md-sys-color-surface-container: #202030;
+  --md-sys-color-surface-container-high: #2a2a3e;
+  --md-sys-color-background: #111120;
+  --md-sys-color-outline: #3a3a52;
+  --md-sys-color-outline-variant: #2e2e45;
+  --md-sys-color-on-surface: #e6e1f9;
+  --md-sys-color-on-surface-variant: #8f8cb0;
+  --md-sys-color-error: #ff4d6a;
+  --md-sys-color-error-container: rgba(255,77,106,0.12);
+  --md-sys-color-warning: #ffb74d;
+  --md-sys-color-warning-container: rgba(255,183,77,0.12);
+
+  --md-ref-typeface-brand: 'Google Sans', 'Segoe UI', sans-serif;
+  --md-ref-typeface-plain: 'Google Sans', 'Segoe UI', sans-serif;
+  --md-ref-typeface-mono: 'Roboto Mono', monospace;
+
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-extra-large: 24px;
+  --md-sys-shape-corner-full: 50px;
+
+  --md-sys-elevation-1: 0 1px 2px rgba(0,0,0,.3), 0 1px 3px 1px rgba(0,0,0,.15);
+  --md-sys-elevation-2: 0 1px 2px rgba(0,0,0,.3), 0 2px 6px 2px rgba(0,0,0,.15);
+
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
-
-  /* Themes */
-  --theme-accent: #00e5a0;
 }
-[data-theme="purple"] { --accent: #b06ef3; --accent-dim: rgba(176,110,243,0.12); }
-[data-theme="blue"]   { --accent: #4dabf7; --accent-dim: rgba(77,171,247,0.12); }
-[data-theme="orange"] { --accent: #ff7f50; --accent-dim: rgba(255,127,80,0.12); }
-[data-theme="pink"]   { --accent: #f06595; --accent-dim: rgba(240,101,149,0.12); }
+
+/* Light theme */
 [data-light] {
-  --bg: #f0f0f8; --surface: #ffffff; --surface2: #e8e8f5;
-  --surface3: #ddddf0; --border: #c8c8e0;
-  --text: #1a1a2e; --muted: #7070a0;
+  --md-sys-color-primary: #00875a;
+  --md-sys-color-primary-container: rgba(0,135,90,0.1);
+  --md-sys-color-surface: #ffffff;
+  --md-sys-color-surface-variant: #f3f0fa;
+  --md-sys-color-surface-container: #f8f5ff;
+  --md-sys-color-surface-container-high: #ede8f8;
+  --md-sys-color-background: #fafaff;
+  --md-sys-color-outline: #d0cde6;
+  --md-sys-color-outline-variant: #e4e0f4;
+  --md-sys-color-on-surface: #1c1b2e;
+  --md-sys-color-on-surface-variant: #605d7e;
 }
 
-* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+/* Color themes */
+[data-theme="purple"] { --md-sys-color-primary:#b06ef3; --md-sys-color-primary-container:rgba(176,110,243,.12); }
+[data-theme="blue"]   { --md-sys-color-primary:#4da6ff; --md-sys-color-primary-container:rgba(77,166,255,.12); }
+[data-theme="orange"] { --md-sys-color-primary:#ff8c42; --md-sys-color-primary-container:rgba(255,140,66,.12); }
+[data-theme="pink"]   { --md-sys-color-primary:#f26fa0; --md-sys-color-primary-container:rgba(242,111,160,.12); }
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html, body { height:100%; }
+
 body {
-  background: var(--bg); color: var(--text);
-  font-family: var(--sans);
-  min-height: 100dvh; overflow-x: hidden;
+  background: var(--md-sys-color-background);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-brand);
+  font-size: 16px;
+  min-height: 100dvh;
+  overflow-x: hidden;
   padding-top: var(--safe-t);
   transition: background 0.3s, color 0.3s;
-}
-body::before {
-  content:''; position:fixed; inset:0;
-  background-image:
-    linear-gradient(rgba(0,229,160,0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,229,160,0.02) 1px, transparent 1px);
-  background-size: 38px 38px;
-  pointer-events:none; z-index:0;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* ═══ LOCK SCREEN ═══ */
+/* Subtle grid background */
+body::before {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0,201,122,.07), transparent),
+    radial-gradient(ellipse 50% 40% at 80% 80%, rgba(103,80,164,.05), transparent);
+}
+
+/* ─── SVG ICON SYSTEM ─── */
+.icon { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+.icon svg { fill: currentColor; }
+
+/* ─── LOCK SCREEN ─── */
 #lock-screen {
   position:fixed; inset:0; z-index:200;
-  background:var(--bg);
+  background:var(--md-sys-color-background);
   display:flex; flex-direction:column;
   align-items:center; justify-content:center;
   padding:24px;
 }
-.lock-logo-wrap {
+
+.lock-hero {
   display:flex; flex-direction:column; align-items:center;
-  margin-bottom:28px;
+  margin-bottom:36px; gap:12px;
 }
-.lock-logo-icon {
-  font-size:52px;
-  filter: drop-shadow(0 0 22px rgba(0,229,160,0.45));
-  margin-bottom:8px;
+
+.lock-icon-ring {
+  width:84px; height:84px; border-radius:50%;
+  background:var(--md-sys-color-primary-container);
+  border:2px solid var(--md-sys-color-primary);
+  display:flex; align-items:center; justify-content:center;
+  color:var(--md-sys-color-primary);
+  box-shadow:0 0 32px rgba(0,201,122,.2);
+  margin-bottom:4px;
 }
-.lock-logo-title { font-size:30px; font-weight:800; letter-spacing:-1px; }
-.lock-logo-title span { color:var(--accent); }
-.lock-logo-sub { font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:2px; margin-top:2px; }
-.lock-card {
-  width:100%; max-width:360px;
-  background:var(--surface); border:1px solid var(--border);
-  border-radius:18px; padding:24px 20px;
-  display:flex; flex-direction:column; gap:14px;
+
+.lock-title {
+  font-size:32px; font-weight:700; letter-spacing:-0.5px;
+  color:var(--md-sys-color-on-surface);
+  font-family:'Google Sans Display', var(--md-ref-typeface-brand);
 }
-.field-label { font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:5px; }
-.pw-wrap { position:relative; }
-.base-input {
-  width:100%; background:var(--bg); border:1px solid var(--border);
-  border-radius:10px; padding:13px 44px 13px 14px;
-  color:var(--text); font-family:var(--mono); font-size:14px;
-  outline:none; transition:border-color .2s;
+.lock-title em { color:var(--md-sys-color-primary); font-style:normal; }
+.lock-subtitle { font-size:13px; color:var(--md-sys-color-on-surface-variant); letter-spacing:1.5px; font-family:var(--md-ref-typeface-mono); text-transform:uppercase; }
+
+/* MD3 Card */
+.md-card {
+  width:100%; max-width:380px;
+  background:var(--md-sys-color-surface);
+  border:1px solid var(--md-sys-color-outline-variant);
+  border-radius:var(--md-sys-shape-corner-extra-large);
+  padding:28px 24px;
+  display:flex; flex-direction:column; gap:16px;
+  box-shadow:var(--md-sys-elevation-2);
 }
-.base-input:focus { border-color:var(--accent); }
-.eye-btn {
-  position:absolute; right:12px; top:50%; transform:translateY(-50%);
-  background:none; border:none; cursor:pointer; color:var(--muted);
-  font-size:16px; padding:4px; transition:color .2s;
+
+/* MD3 Filled Text Field */
+.md-field { display:flex; flex-direction:column; gap:6px; }
+.md-field-label {
+  font-size:12px; font-weight:500; letter-spacing:.4px;
+  color:var(--md-sys-color-on-surface-variant);
+  text-transform:uppercase; font-family:var(--md-ref-typeface-mono);
 }
-.eye-btn:active { color:var(--accent); }
-.btn-primary {
-  background:var(--accent); color:#000; border:none;
-  border-radius:10px; padding:15px;
-  font-family:var(--sans); font-weight:700; font-size:15px;
-  cursor:pointer; transition:opacity .2s, transform .1s;
+.md-input-wrap { position:relative; }
+.md-input {
   width:100%;
+  background:var(--md-sys-color-surface-variant);
+  border:1.5px solid var(--md-sys-color-outline);
+  border-radius:var(--md-sys-shape-corner-medium);
+  padding:14px 48px 14px 16px;
+  color:var(--md-sys-color-on-surface);
+  font-family:var(--md-ref-typeface-mono);
+  font-size:15px;
+  outline:none;
+  transition:border-color .2s, box-shadow .2s;
 }
-.btn-primary:active { transform:scale(0.97); opacity:.85; }
-.btn-ghost {
-  background:transparent; color:var(--muted);
-  border:1px solid var(--border); border-radius:10px;
-  padding:12px; font-family:var(--sans); font-size:13px;
-  cursor:pointer; transition:all .2s; width:100%; text-align:center;
+.md-input:focus {
+  border-color:var(--md-sys-color-primary);
+  box-shadow:0 0 0 2px var(--md-sys-color-primary-container);
 }
-.btn-ghost:active { color:var(--text); border-color:var(--muted); }
-.divider { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:11px; }
-.divider::before,.divider::after { content:''; flex:1; height:1px; background:var(--border); }
-.err-box {
-  background:rgba(255,71,87,0.08); border:1px solid rgba(255,71,87,0.25);
-  border-radius:8px; padding:10px 14px;
-  font-size:12px; color:var(--danger); font-family:var(--mono);
-  display:none;
+.md-input-trail {
+  position:absolute; right:12px; top:50%; transform:translateY(-50%);
+  background:none; border:none; cursor:pointer;
+  color:var(--md-sys-color-on-surface-variant);
+  display:flex; align-items:center; justify-content:center;
+  padding:6px; border-radius:50%;
+  transition:color .2s, background .2s;
 }
-.err-box.show { display:block; }
-.hint { font-size:11px; color:var(--muted); text-align:center; line-height:1.7; font-family:var(--mono); }
+.md-input-trail:hover { background:var(--md-sys-color-surface-container-high); }
+.md-input-trail:active { color:var(--md-sys-color-primary); }
 
-/* Biometric btn */
-.bio-btn {
+/* MD3 Filled Button */
+.md-btn-filled {
+  background:var(--md-sys-color-primary);
+  color:var(--md-sys-color-on-primary);
+  border:none; border-radius:var(--md-sys-shape-corner-full);
+  padding:16px 24px; width:100%;
+  font-family:var(--md-ref-typeface-brand);
+  font-weight:600; font-size:15px; letter-spacing:.1px;
+  cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
+  transition:opacity .2s, transform .1s, box-shadow .2s;
+  box-shadow:var(--md-sys-elevation-1);
+}
+.md-btn-filled:active { transform:scale(0.97); opacity:.9; }
+
+/* MD3 Tonal Button */
+.md-btn-tonal {
+  background:var(--md-sys-color-primary-container);
+  color:var(--md-sys-color-primary);
+  border:1.5px solid var(--md-sys-color-primary);
+  border-radius:var(--md-sys-shape-corner-full);
+  padding:14px 24px; width:100%;
+  font-family:var(--md-ref-typeface-brand);
+  font-weight:600; font-size:15px;
+  cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
+  transition:opacity .2s, background .2s;
+}
+.md-btn-tonal:active { opacity:.8; }
+
+/* MD3 Outlined Button */
+.md-btn-outlined {
+  background:transparent;
+  color:var(--md-sys-color-on-surface-variant);
+  border:1.5px solid var(--md-sys-color-outline);
+  border-radius:var(--md-sys-shape-corner-full);
+  padding:14px 24px; width:100%;
+  font-family:var(--md-ref-typeface-brand);
+  font-size:14px; cursor:pointer;
   display:flex; align-items:center; justify-content:center; gap:8px;
-  background:var(--accent-dim); border:1px solid var(--accent);
-  border-radius:10px; padding:13px;
-  color:var(--accent); font-family:var(--sans); font-weight:600; font-size:14px;
-  cursor:pointer; width:100%;
+  transition:all .2s;
 }
-.bio-btn:active { opacity:.8; }
+.md-btn-outlined:active { background:var(--md-sys-color-surface-variant); }
 
-/* Failed attempts indicator */
-.attempts-bar {
-  display:flex; gap:4px; justify-content:center;
+/* Divider */
+.md-divider {
+  display:flex; align-items:center; gap:12px;
+  color:var(--md-sys-color-on-surface-variant); font-size:12px;
 }
-.attempt-dot {
-  width:8px; height:8px; border-radius:50%;
-  background:var(--border); transition:background .3s;
+.md-divider::before,.md-divider::after {
+  content:''; flex:1; height:1px; background:var(--md-sys-color-outline-variant);
 }
-.attempt-dot.used { background:var(--danger); }
 
-/* ═══ APP SHELL ═══ */
+/* Error/info chip */
+.md-err-chip {
+  background:var(--md-sys-color-error-container);
+  border:1px solid rgba(255,77,106,.3);
+  border-radius:var(--md-sys-shape-corner-small);
+  padding:12px 14px;
+  font-size:13px; color:var(--md-sys-color-error);
+  font-family:var(--md-ref-typeface-mono);
+  display:none; align-items:center; gap:8px;
+}
+.md-err-chip.show { display:flex; }
+
+.hint-text { font-size:13px; color:var(--md-sys-color-on-surface-variant); text-align:center; line-height:1.7; }
+
+/* Attempts dots */
+.attempts-bar { display:flex; gap:5px; justify-content:center; }
+.attempt-dot { width:9px; height:9px; border-radius:50%; background:var(--md-sys-color-outline); transition:background .3s; }
+.attempt-dot.used { background:var(--md-sys-color-error); }
+
+/* ─── APP SHELL ─── */
 #app { display:none; flex-direction:column; min-height:100dvh; position:relative; z-index:1; }
 
-/* TOPBAR */
-.topbar {
-  display:flex; align-items:center; gap:8px;
-  padding:12px 14px;
-  border-bottom:1px solid var(--border);
-  background:rgba(13,13,26,0.96);
-  backdrop-filter:blur(12px);
+/* MD3 Top App Bar */
+.md-top-bar {
+  display:flex; align-items:center; gap:10px;
+  padding:14px 16px;
+  background:var(--md-sys-color-surface);
+  border-bottom:1px solid var(--md-sys-color-outline-variant);
   position:sticky; top:0; z-index:50;
+  backdrop-filter:blur(16px);
 }
-[data-light] .topbar { background:rgba(240,240,248,0.96); }
-.topbar-logo { font-weight:800; font-size:17px; letter-spacing:-.5px; }
-.topbar-logo span { color:var(--accent); }
-.topbar-spacer { flex:1; }
-.badge {
-  background:var(--surface2); border:1px solid var(--border);
-  border-radius:6px; padding:3px 9px;
-  font-size:10px; color:var(--muted); font-family:var(--mono);
-}
-.badge.ok { color:var(--accent); border-color:rgba(0,229,160,0.3); background:var(--accent-dim); }
-.icon-btn-top {
-  background:var(--surface2); border:1px solid var(--border);
-  border-radius:8px; width:34px; height:34px;
-  display:flex; align-items:center; justify-content:center;
-  cursor:pointer; font-size:15px; color:var(--muted);
-  transition:all .15s;
-}
-.icon-btn-top:active { color:var(--accent); border-color:rgba(0,229,160,0.3); }
-.icon-btn-top.danger:active { color:var(--danger); border-color:rgba(255,71,87,.3); }
+[data-light] .md-top-bar { background:rgba(255,255,255,.96); }
 
-/* INSTALL BANNER */
+.md-top-bar-title {
+  font-size:20px; font-weight:700; letter-spacing:-.3px;
+  font-family:'Google Sans Display', var(--md-ref-typeface-brand);
+}
+.md-top-bar-title em { color:var(--md-sys-color-primary); font-style:normal; }
+
+.topbar-spacer { flex:1; }
+
+/* Chip badge */
+.md-chip-badge {
+  background:var(--md-sys-color-primary-container);
+  color:var(--md-sys-color-primary);
+  border:1px solid var(--md-sys-color-primary);
+  border-radius:var(--md-sys-shape-corner-full);
+  padding:4px 12px;
+  font-size:12px; font-weight:500;
+  font-family:var(--md-ref-typeface-mono);
+}
+
+/* MD3 Icon Button */
+.md-icon-btn {
+  background:transparent; border:none;
+  border-radius:var(--md-sys-shape-corner-full);
+  width:40px; height:40px;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:var(--md-sys-color-on-surface-variant);
+  transition:background .15s, color .15s;
+  position:relative; overflow:hidden;
+}
+.md-icon-btn::after {
+  content:''; position:absolute; inset:0; border-radius:inherit;
+  background:currentColor; opacity:0; transition:opacity .15s;
+}
+.md-icon-btn:hover::after { opacity:.08; }
+.md-icon-btn:active::after { opacity:.12; }
+.md-icon-btn.tonal {
+  background:var(--md-sys-color-surface-variant);
+  border:1px solid var(--md-sys-color-outline-variant);
+}
+.md-icon-btn.tonal:active { color:var(--md-sys-color-primary); }
+.md-icon-btn.danger:active { color:var(--md-sys-color-error); }
+
+/* Install banner */
 #install-banner {
-  display:none; margin:10px 14px 0;
-  background:linear-gradient(135deg, rgba(0,229,160,.1), rgba(0,229,160,.04));
-  border:1px solid rgba(0,229,160,.3); border-radius:12px;
-  padding:12px 14px; flex-direction:column; gap:10px;
-  animation:slideIn .3s ease;
+  display:none; margin:12px 16px 0;
+  background:linear-gradient(135deg, var(--md-sys-color-primary-container), transparent);
+  border:1px solid var(--md-sys-color-primary);
+  border-radius:var(--md-sys-shape-corner-large);
+  padding:14px 16px; flex-direction:column; gap:12px;
+  animation:slideDown .3s ease;
 }
 #install-banner.show { display:flex; }
-.install-text { font-size:13px; line-height:1.5; }
-.install-text strong { color:var(--accent); }
-.install-btns { display:flex; gap:8px; }
+.install-text { font-size:14px; line-height:1.5; color:var(--md-sys-color-on-surface); }
+.install-text strong { color:var(--md-sys-color-primary); }
+.install-btns { display:flex; gap:10px; }
 .btn-install {
-  flex:1; background:var(--accent); color:#000; border:none;
-  border-radius:8px; padding:10px;
-  font-family:var(--sans); font-weight:700; font-size:13px; cursor:pointer;
+  flex:1; background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary);
+  border:none; border-radius:var(--md-sys-shape-corner-full);
+  padding:10px; font-family:var(--md-ref-typeface-brand); font-weight:600; font-size:14px; cursor:pointer;
 }
 .btn-dismiss {
-  background:transparent; border:1px solid var(--border);
-  border-radius:8px; padding:10px 14px;
-  color:var(--muted); font-size:12px; cursor:pointer; font-family:var(--mono);
+  background:transparent; border:1.5px solid var(--md-sys-color-outline);
+  border-radius:var(--md-sys-shape-corner-full); padding:10px 16px;
+  color:var(--md-sys-color-on-surface-variant); font-size:13px; cursor:pointer;
 }
 
-/* ═══ PAGES ═══ */
-.page { display:none; padding:14px 14px 90px; animation:fadeIn .18s ease; }
+/* ─── PAGES ─── */
+.page { display:none; padding:16px 16px 100px; animation:pageFadeIn .2s ease; }
 .page.active { display:block; }
-@keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
-@keyframes slideIn { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+@keyframes pageFadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+@keyframes slideDown { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
 
-/* BOTTOM NAV */
-.bottom-nav {
+/* ─── MD3 Navigation Bar ─── */
+.md-nav-bar {
   position:fixed; bottom:0; left:0; right:0;
-  background:rgba(13,13,26,0.97);
-  border-top:1px solid var(--border);
+  background:var(--md-sys-color-surface);
+  border-top:1px solid var(--md-sys-color-outline-variant);
   display:flex; z-index:50;
   padding-bottom:var(--safe-b);
-  backdrop-filter:blur(12px);
+  backdrop-filter:blur(16px);
 }
-[data-light] .bottom-nav { background:rgba(240,240,248,0.97); }
-.nav-tab {
+[data-light] .md-nav-bar { background:rgba(255,255,255,.97); }
+
+.md-nav-item {
   flex:1; display:flex; flex-direction:column; align-items:center;
-  padding:9px 4px 7px; gap:2px; cursor:pointer; color:var(--muted);
-  font-size:10px; font-family:var(--mono);
-  transition:color .15s; border:none; background:none;
+  padding:12px 4px 8px; gap:4px; cursor:pointer;
+  color:var(--md-sys-color-on-surface-variant);
+  font-size:11px; font-family:var(--md-ref-typeface-brand); font-weight:500;
+  letter-spacing:.4px;
+  border:none; background:none;
+  transition:color .2s;
+  position:relative;
 }
-.nav-tab .nav-icon { font-size:19px; }
-.nav-tab.active { color:var(--accent); }
 
-/* ═══ VAULT PAGE ═══ */
-.row { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
-.search-wrap { flex:1; position:relative; }
-.search-in {
-  width:100%; background:var(--surface); border:1px solid var(--border);
-  border-radius:10px; padding:11px 14px 11px 36px;
-  color:var(--text); font-family:var(--sans); font-size:13px; outline:none;
-  transition:border-color .2s;
+.md-nav-indicator {
+  width:64px; height:32px; border-radius:var(--md-sys-shape-corner-full);
+  display:flex; align-items:center; justify-content:center;
+  transition:background .2s;
+  position:relative;
 }
-.search-in:focus { border-color:var(--accent); }
-.search-icon { position:absolute; left:11px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:13px; }
-.btn-add {
-  background:var(--accent); color:#000; border:none;
-  border-radius:10px; padding:11px 16px;
-  font-family:var(--sans); font-weight:700; font-size:18px;
-  cursor:pointer; line-height:1; flex-shrink:0;
-  transition:opacity .2s;
-}
-.btn-add:active { opacity:.8; }
 
-/* CHIPS */
-.chips { display:flex; gap:6px; overflow-x:auto; margin-bottom:12px; padding-bottom:2px; scrollbar-width:none; }
-.chips::-webkit-scrollbar { display:none; }
-.chip {
-  background:var(--surface2); border:1px solid var(--border);
-  border-radius:20px; padding:6px 12px;
-  font-size:11px; color:var(--muted); white-space:nowrap;
-  cursor:pointer; font-family:var(--mono); transition:all .15s; flex-shrink:0;
-  display:flex; align-items:center; gap:5px;
-}
-.chip.active { background:var(--accent-dim); color:var(--accent); border-color:rgba(0,229,160,.3); }
+.md-nav-item.active { color:var(--md-sys-color-primary); }
+.md-nav-item.active .md-nav-indicator { background:var(--md-sys-color-primary-container); }
 
-/* PW CARDS */
+/* ─── VAULT PAGE ─── */
+.search-row { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+
+.md-search-field {
+  flex:1; position:relative;
+}
+.md-search-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--md-sys-color-on-surface-variant); }
+.md-search-input {
+  width:100%;
+  background:var(--md-sys-color-surface-container);
+  border:1.5px solid var(--md-sys-color-outline-variant);
+  border-radius:var(--md-sys-shape-corner-full);
+  padding:13px 16px 13px 44px;
+  color:var(--md-sys-color-on-surface);
+  font-family:var(--md-ref-typeface-brand);
+  font-size:15px; outline:none;
+  transition:border-color .2s, background .2s;
+}
+.md-search-input:focus {
+  border-color:var(--md-sys-color-primary);
+  background:var(--md-sys-color-surface-variant);
+}
+.md-search-input::placeholder { color:var(--md-sys-color-on-surface-variant); }
+
+/* FAB */
+.md-fab {
+  background:var(--md-sys-color-primary);
+  color:var(--md-sys-color-on-primary);
+  border:none; border-radius:var(--md-sys-shape-corner-large);
+  width:52px; height:52px;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; flex-shrink:0;
+  box-shadow:var(--md-sys-elevation-2);
+  transition:transform .15s, box-shadow .15s;
+}
+.md-fab:active { transform:scale(.94); }
+
+/* Filter chips */
+.md-filter-chips {
+  display:flex; gap:8px; overflow-x:auto;
+  margin-bottom:14px; padding-bottom:2px; scrollbar-width:none;
+}
+.md-filter-chips::-webkit-scrollbar { display:none; }
+
+.md-filter-chip {
+  display:flex; align-items:center; gap:6px;
+  background:var(--md-sys-color-surface-variant);
+  border:1.5px solid var(--md-sys-color-outline);
+  border-radius:var(--md-sys-shape-corner-full);
+  padding:8px 14px; white-space:nowrap;
+  font-size:13px; font-weight:500;
+  color:var(--md-sys-color-on-surface-variant);
+  cursor:pointer; flex-shrink:0;
+  transition:all .15s;
+}
+.md-filter-chip.active {
+  background:var(--md-sys-color-primary-container);
+  color:var(--md-sys-color-primary);
+  border-color:var(--md-sys-color-primary);
+}
+.md-filter-chip .chip-icon { font-size:15px; }
+
+/* ─── PASSWORD CARDS ─── */
 .pw-list { display:flex; flex-direction:column; gap:8px; }
-.pw-empty { text-align:center; padding:50px 20px; color:var(--muted); font-family:var(--mono); font-size:12px; line-height:2.2; }
-.pw-empty-icon { font-size:36px; margin-bottom:10px; opacity:.3; }
+
+.md-empty-state {
+  text-align:center; padding:56px 24px;
+  color:var(--md-sys-color-on-surface-variant);
+}
+.md-empty-state .empty-icon {
+  color:var(--md-sys-color-outline);
+  margin-bottom:16px;
+}
+.md-empty-title { font-size:18px; font-weight:600; margin-bottom:6px; color:var(--md-sys-color-on-surface-variant); }
+.md-empty-sub { font-size:14px; line-height:1.6; }
+
+/* MD3 List Item / Card */
 .pw-card {
-  background:var(--surface); border:1px solid var(--border);
-  border-radius:var(--radius); padding:13px 12px;
-  display:flex; align-items:center; gap:11px;
-  animation:slideIn .18s ease; transition:border-color .15s;
+  background:var(--md-sys-color-surface);
+  border:1.5px solid var(--md-sys-color-outline-variant);
+  border-radius:var(--md-sys-shape-corner-large);
+  padding:14px 14px;
+  display:flex; align-items:center; gap:14px;
+  animation:cardIn .18s ease;
+  transition:border-color .15s, background .15s;
+  cursor:pointer;
+  position:relative; overflow:hidden;
 }
-.pw-card:active { border-color:rgba(0,229,160,.3); }
-.pw-icon-wrap {
-  width:40px; height:40px; border-radius:10px; flex-shrink:0;
-  display:flex; align-items:center; justify-content:center;
-  font-size:19px; background:var(--surface2); border:1px solid var(--border);
+.pw-card::after {
+  content:''; position:absolute; inset:0;
+  background:var(--md-sys-color-on-surface);
+  opacity:0; transition:opacity .15s; pointer-events:none;
 }
+.pw-card:active::after { opacity:.06; }
+
+@keyframes cardIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+
+/* MD3 Avatar / Leading Icon */
+.pw-avatar {
+  width:46px; height:46px; border-radius:var(--md-sys-shape-corner-medium);
+  flex-shrink:0; display:flex; align-items:center; justify-content:center;
+  background:var(--md-sys-color-surface-container-high);
+  font-size:22px; border:1.5px solid var(--md-sys-color-outline-variant);
+  color:var(--md-sys-color-primary);
+}
+
 .pw-info { flex:1; min-width:0; }
-.pw-name { font-weight:600; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.pw-user { color:var(--muted); font-size:11px; font-family:var(--mono); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; }
-.pw-actions { display:flex; gap:5px; flex-shrink:0; }
-.act-btn {
-  background:var(--surface2); border:1px solid var(--border);
-  border-radius:7px; width:33px; height:33px;
+.pw-name {
+  font-weight:600; font-size:15px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  color:var(--md-sys-color-on-surface);
+}
+.pw-meta {
+  display:flex; align-items:center; gap:8px; margin-top:3px;
+}
+.pw-user {
+  color:var(--md-sys-color-on-surface-variant);
+  font-size:13px; font-family:var(--md-ref-typeface-mono);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  flex:1; min-width:0;
+}
+.pw-cat-badge {
+  font-size:11px; color:var(--md-sys-color-on-surface-variant);
+  background:var(--md-sys-color-surface-container-high);
+  border-radius:var(--md-sys-shape-corner-full);
+  padding:2px 8px; flex-shrink:0;
+  font-family:var(--md-ref-typeface-mono);
+}
+
+/* Trailing actions */
+.pw-actions { display:flex; gap:4px; flex-shrink:0; }
+.md-action-btn {
+  background:var(--md-sys-color-surface-variant);
+  border:1.5px solid var(--md-sys-color-outline-variant);
+  border-radius:var(--md-sys-shape-corner-medium);
+  width:36px; height:36px;
   display:flex; align-items:center; justify-content:center;
-  cursor:pointer; font-size:13px; color:var(--muted); transition:all .15s;
+  cursor:pointer; color:var(--md-sys-color-on-surface-variant);
+  transition:all .15s;
 }
-.act-btn:active { color:var(--accent); border-color:rgba(0,229,160,.3); }
-.act-btn.del:active { color:var(--danger); border-color:rgba(255,71,87,.3); }
+.md-action-btn:active { color:var(--md-sys-color-primary); border-color:var(--md-sys-color-primary); background:var(--md-sys-color-primary-container); }
+.md-action-btn.danger:active { color:var(--md-sys-color-error); border-color:var(--md-sys-color-error); background:var(--md-sys-color-error-container); }
 
-/* ═══ STATS PAGE ═══ */
-.stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
-.stat-card {
-  background:var(--surface); border:1px solid var(--border);
-  border-radius:var(--radius); padding:14px;
-}
-.stat-val { font-size:26px; font-weight:800; color:var(--accent); }
-.stat-val.danger { color:var(--danger); }
-.stat-val.warn { color:var(--warn); }
-.stat-label { font-size:10px; color:var(--muted); font-family:var(--mono); margin-top:2px; }
+/* ─── STATS PAGE ─── */
+.stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; }
 
-/* ═══ SETTINGS PAGE ═══ */
-.s-section { margin-bottom:20px; }
-.s-title { font-size:10px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; font-family:var(--mono); margin-bottom:8px; padding-left:2px; }
-.s-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
-.s-row {
-  display:flex; align-items:center; gap:12px;
-  padding:14px 14px; border-bottom:1px solid var(--border);
-  cursor:pointer; transition:background .15s;
+.md-stat-card {
+  background:var(--md-sys-color-surface);
+  border:1.5px solid var(--md-sys-color-outline-variant);
+  border-radius:var(--md-sys-shape-corner-large);
+  padding:18px 16px;
 }
-.s-row:last-child { border-bottom:none; }
-.s-row:active { background:var(--surface2); }
-.s-row.no-tap { cursor:default; }
-.s-row.no-tap:active { background:transparent; }
-.s-icon { font-size:18px; width:26px; text-align:center; flex-shrink:0; }
-.s-info { flex:1; }
-.s-label { font-size:13px; font-weight:600; }
-.s-sub { font-size:11px; color:var(--muted); font-family:var(--mono); margin-top:1px; }
-.s-right { color:var(--muted); font-size:12px; font-family:var(--mono); flex-shrink:0; }
-.s-row.danger .s-label { color:var(--danger); }
+.md-stat-icon { margin-bottom:8px; color:var(--md-sys-color-primary); }
+.md-stat-val { font-size:32px; font-weight:700; color:var(--md-sys-color-primary); letter-spacing:-1px; font-family:'Google Sans Display', sans-serif; }
+.md-stat-val.danger { color:var(--md-sys-color-error); }
+.md-stat-val.warn { color:var(--md-sys-color-warning); }
+.md-stat-label { font-size:13px; color:var(--md-sys-color-on-surface-variant); margin-top:3px; font-weight:500; }
 
-/* Toggle switch */
-.toggle {
-  position:relative; width:44px; height:24px; flex-shrink:0;
+/* ─── SETTINGS PAGE ─── */
+.md-section { margin-bottom:24px; }
+.md-section-title {
+  font-size:12px; font-weight:600; letter-spacing:1.2px;
+  text-transform:uppercase; color:var(--md-sys-color-primary);
+  font-family:var(--md-ref-typeface-mono);
+  margin-bottom:10px; padding-left:4px;
 }
-.toggle input { opacity:0; width:0; height:0; }
-.toggle-track {
-  position:absolute; inset:0; background:var(--border);
-  border-radius:12px; transition:background .2s; cursor:pointer;
+
+.md-list-card {
+  background:var(--md-sys-color-surface);
+  border:1.5px solid var(--md-sys-color-outline-variant);
+  border-radius:var(--md-sys-shape-corner-large);
+  overflow:hidden;
 }
-.toggle input:checked + .toggle-track { background:var(--accent); }
-.toggle-thumb {
-  position:absolute; top:3px; left:3px;
-  width:18px; height:18px; background:#fff;
-  border-radius:50%; transition:transform .2s; pointer-events:none;
+
+.md-list-item {
+  display:flex; align-items:center; gap:14px;
+  padding:16px 16px;
+  border-bottom:1px solid var(--md-sys-color-outline-variant);
+  cursor:pointer;
+  position:relative; overflow:hidden;
+  transition:background .15s;
 }
-.toggle input:checked ~ .toggle-thumb { transform:translateX(20px); }
+.md-list-item:last-child { border-bottom:none; }
+.md-list-item::after {
+  content:''; position:absolute; inset:0;
+  background:var(--md-sys-color-on-surface); opacity:0; transition:opacity .15s;
+}
+.md-list-item:active::after { opacity:.06; }
+.md-list-item.no-tap { cursor:default; }
+.md-list-item.no-tap::after { display:none; }
+
+.md-list-icon {
+  width:40px; height:40px; border-radius:var(--md-sys-shape-corner-medium);
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; font-size:20px;
+  background:var(--md-sys-color-surface-container-high);
+  color:var(--md-sys-color-on-surface-variant);
+}
+.md-list-icon.primary { background:var(--md-sys-color-primary-container); color:var(--md-sys-color-primary); }
+.md-list-icon.danger { background:var(--md-sys-color-error-container); color:var(--md-sys-color-error); }
+
+.md-list-text { flex:1; }
+.md-list-label { font-size:15px; font-weight:500; color:var(--md-sys-color-on-surface); }
+.md-list-sub { font-size:13px; color:var(--md-sys-color-on-surface-variant); margin-top:2px; font-family:var(--md-ref-typeface-mono); }
+.md-list-item.danger .md-list-label { color:var(--md-sys-color-error); }
+
+.md-list-trail { color:var(--md-sys-color-on-surface-variant); font-size:18px; flex-shrink:0; }
+.md-list-trail-text { font-size:13px; color:var(--md-sys-color-on-surface-variant); font-family:var(--md-ref-typeface-mono); flex-shrink:0; }
+
+/* MD3 Switch */
+.md-switch {
+  position:relative; width:52px; height:28px; flex-shrink:0;
+}
+.md-switch input { opacity:0; width:0; height:0; }
+.md-switch-track {
+  position:absolute; inset:0;
+  background:var(--md-sys-color-outline);
+  border-radius:14px; transition:background .2s; cursor:pointer;
+}
+.md-switch input:checked + .md-switch-track { background:var(--md-sys-color-primary); }
+.md-switch-thumb {
+  position:absolute; top:4px; left:4px;
+  width:20px; height:20px; background:#fff;
+  border-radius:50%; transition:transform .2s, width .15s;
+  pointer-events:none; box-shadow:0 1px 3px rgba(0,0,0,.3);
+}
+.md-switch input:checked ~ .md-switch-thumb { transform:translateX(24px); }
 
 /* Stepper */
-.stepper { display:flex; align-items:center; gap:8px; }
-.step-btn {
-  background:var(--surface2); border:1px solid var(--border);
-  border-radius:7px; width:28px; height:28px;
+.md-stepper { display:flex; align-items:center; gap:10px; }
+.md-step-btn {
+  background:var(--md-sys-color-surface-variant);
+  border:1.5px solid var(--md-sys-color-outline);
+  border-radius:var(--md-sys-shape-corner-full);
+  width:32px; height:32px;
   display:flex; align-items:center; justify-content:center;
-  cursor:pointer; font-size:16px; color:var(--muted); line-height:1;
+  cursor:pointer; font-size:18px; color:var(--md-sys-color-on-surface-variant); line-height:1;
+  transition:all .15s;
 }
-.step-btn:active { color:var(--accent); }
-.step-val { font-family:var(--mono); font-size:12px; color:var(--text); min-width:36px; text-align:center; }
+.md-step-btn:active { color:var(--md-sys-color-primary); border-color:var(--md-sys-color-primary); }
+.md-step-val { font-family:var(--md-ref-typeface-mono); font-size:14px; color:var(--md-sys-color-on-surface); min-width:40px; text-align:center; font-weight:500; }
 
 /* Theme swatches */
-.theme-swatches { display:flex; gap:8px; flex-wrap:wrap; padding:12px 14px; }
+.theme-swatches { display:flex; gap:12px; flex-wrap:wrap; padding:16px; }
 .swatch {
-  width:32px; height:32px; border-radius:50%; cursor:pointer;
-  border:2px solid transparent; transition:transform .15s, border-color .15s;
+  width:36px; height:36px; border-radius:50%; cursor:pointer;
+  border:3px solid transparent; transition:transform .15s, border-color .15s;
 }
-.swatch.active { border-color:var(--text); transform:scale(1.15); }
-.light-toggle-row { display:flex; align-items:center; gap:10px; padding:12px 14px; border-top:1px solid var(--border); }
-.light-toggle-label { flex:1; font-size:13px; font-weight:600; }
+.swatch.active { border-color:var(--md-sys-color-on-surface); transform:scale(1.15); }
+.light-toggle-row { display:flex; align-items:center; gap:12px; padding:14px 16px; border-top:1px solid var(--md-sys-color-outline-variant); }
+.light-toggle-label { flex:1; font-size:15px; font-weight:500; }
 
-/* ═══ MODAL ═══ */
-.modal-overlay {
-  position:fixed; inset:0; background:rgba(0,0,0,0.7);
-  backdrop-filter:blur(5px); z-index:300;
+/* ─── BOTTOM SHEET MODAL ─── */
+.md-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,.6);
+  backdrop-filter:blur(4px); z-index:300;
   display:none; align-items:flex-end;
 }
-.modal-overlay.show { display:flex; }
-.modal {
-  background:var(--surface); border:1px solid var(--border);
-  border-radius:20px 20px 0 0;
-  padding:18px 18px 30px; width:100%;
+.md-overlay.show { display:flex; }
+
+.md-sheet {
+  background:var(--md-sys-color-surface);
+  border-radius:var(--md-sys-shape-corner-extra-large) var(--md-sys-shape-corner-extra-large) 0 0;
+  padding:20px 20px 32px; width:100%;
   max-height:92dvh; overflow-y:auto;
-  display:flex; flex-direction:column; gap:14px;
+  display:flex; flex-direction:column; gap:16px;
   animation:sheetUp .22s ease;
 }
 @keyframes sheetUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
-.modal-handle { width:36px; height:4px; background:var(--border); border-radius:2px; margin:0 auto -4px; }
-.modal-header { display:flex; align-items:center; justify-content:space-between; }
-.modal-title { font-weight:800; font-size:17px; }
-.modal-close {
-  background:var(--surface2); border:1px solid var(--border);
-  color:var(--muted); font-size:13px; cursor:pointer;
-  border-radius:7px; width:30px; height:30px;
-  display:flex; align-items:center; justify-content:center;
+
+.md-sheet-handle { width:32px; height:4px; background:var(--md-sys-color-outline); border-radius:2px; margin:0 auto -6px; }
+
+.md-sheet-header { display:flex; align-items:center; justify-content:space-between; }
+.md-sheet-title { font-weight:700; font-size:20px; font-family:'Google Sans Display', sans-serif; }
+
+.md-sheet-close {
+  background:var(--md-sys-color-surface-variant);
+  border:1.5px solid var(--md-sys-color-outline-variant);
+  color:var(--md-sys-color-on-surface-variant); cursor:pointer;
+  border-radius:var(--md-sys-shape-corner-full); width:32px; height:32px;
+  display:flex; align-items:center; justify-content:center; font-size:14px;
+  font-weight:600;
 }
-.f { display:flex; flex-direction:column; gap:5px; }
-.f label { font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; }
-.f input,.f select,.f textarea {
-  background:var(--bg); border:1px solid var(--border);
-  border-radius:8px; padding:11px 14px;
-  color:var(--text); font-family:var(--mono); font-size:13px;
+
+/* Form fields in modal */
+.mf { display:flex; flex-direction:column; gap:6px; }
+.mf label { font-family:var(--md-ref-typeface-mono); font-size:11px; font-weight:500; color:var(--md-sys-color-on-surface-variant); letter-spacing:1px; text-transform:uppercase; }
+.mf input, .mf select, .mf textarea {
+  background:var(--md-sys-color-surface-variant);
+  border:1.5px solid var(--md-sys-color-outline);
+  border-radius:var(--md-sys-shape-corner-medium);
+  padding:13px 16px;
+  color:var(--md-sys-color-on-surface);
+  font-family:var(--md-ref-typeface-mono); font-size:14px;
   outline:none; transition:border-color .2s; width:100%;
 }
-.f input:focus,.f select:focus,.f textarea:focus { border-color:var(--accent); }
-.f select option { background:var(--surface); }
-.f textarea { resize:none; height:68px; font-family:var(--sans); font-size:13px; }
-.f-row { display:flex; gap:10px; }
-.f-row .f { flex:1; }
-.pw-gen-wrap { position:relative; }
-.pw-gen-wrap input { padding-right:76px; }
-.pw-gen-actions { position:absolute; right:8px; top:50%; transform:translateY(-50%); display:flex; gap:4px; }
+.mf input:focus, .mf select:focus, .mf textarea:focus { border-color:var(--md-sys-color-primary); }
+.mf select option { background:var(--md-sys-color-surface); }
+.mf textarea { resize:none; height:76px; font-family:var(--md-ref-typeface-brand); font-size:14px; }
+.mf-row { display:flex; gap:12px; }
+.mf-row .mf { flex:1; }
+
+/* Password field in modal */
+.pw-field-wrap { position:relative; }
+.pw-field-wrap input { padding-right:82px; }
+.pw-field-actions { position:absolute; right:8px; top:50%; transform:translateY(-50%); display:flex; gap:4px; }
 .mini-btn {
-  background:var(--surface2); border:1px solid var(--border);
-  border-radius:5px; padding:4px 7px;
-  font-size:10px; color:var(--muted); cursor:pointer; font-family:var(--mono);
+  background:var(--md-sys-color-surface-container-high);
+  border:1.5px solid var(--md-sys-color-outline-variant);
+  border-radius:var(--md-sys-shape-corner-small);
+  padding:4px 8px; font-size:11px; font-weight:500;
+  color:var(--md-sys-color-on-surface-variant); cursor:pointer;
+  font-family:var(--md-ref-typeface-mono);
+  transition:all .15s;
 }
-.mini-btn:active { color:var(--accent); }
-.strength-bar { height:3px; border-radius:2px; margin-top:4px; transition:all .3s; }
+.mini-btn:active { color:var(--md-sys-color-primary); border-color:var(--md-sys-color-primary); }
+
+/* Strength bar */
+.strength-bar { height:3px; border-radius:2px; margin-top:5px; transition:all .3s; }
 .str-0 { background:transparent; width:0; }
-.str-1 { background:var(--danger); width:25%; }
-.str-2 { background:var(--warn); width:50%; }
-.str-3 { background:#00b894; width:75%; }
-.str-4 { background:var(--accent); width:100%; }
-.modal-footer { display:flex; gap:8px; }
-.btn-cancel {
-  background:transparent; border:1px solid var(--border);
-  border-radius:10px; padding:13px 16px;
-  color:var(--muted); font-family:var(--sans); font-size:13px; cursor:pointer;
+.str-1 { background:var(--md-sys-color-error); width:25%; }
+.str-2 { background:var(--md-sys-color-warning); width:50%; }
+.str-3 { background:#66bb6a; width:75%; }
+.str-4 { background:var(--md-sys-color-primary); width:100%; }
+
+/* Modal footer */
+.md-sheet-footer { display:flex; gap:10px; }
+.md-btn-cancel {
+  background:transparent; border:1.5px solid var(--md-sys-color-outline);
+  border-radius:var(--md-sys-shape-corner-full); padding:14px 20px;
+  color:var(--md-sys-color-on-surface-variant);
+  font-family:var(--md-ref-typeface-brand); font-size:14px; cursor:pointer;
 }
-.btn-save {
-  flex:1; background:var(--accent); color:#000; border:none;
-  border-radius:10px; padding:13px;
-  font-family:var(--sans); font-weight:700; font-size:14px; cursor:pointer;
+.md-btn-save {
+  flex:1; background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary);
+  border:none; border-radius:var(--md-sys-shape-corner-full); padding:14px;
+  font-family:var(--md-ref-typeface-brand); font-weight:600; font-size:15px; cursor:pointer;
+  transition:opacity .2s;
 }
-.btn-save:active { opacity:.85; }
+.md-btn-save:active { opacity:.85; }
 
 /* Info box */
-.info-box {
-  background:var(--accent-dim); border:1px solid rgba(0,229,160,.2);
-  border-radius:8px; padding:11px 13px;
-  font-size:12px; color:var(--muted); font-family:var(--mono); line-height:1.7;
+.md-info-box {
+  background:var(--md-sys-color-primary-container);
+  border:1.5px solid var(--md-sys-color-primary);
+  border-radius:var(--md-sys-shape-corner-medium);
+  padding:12px 14px; font-size:13px;
+  color:var(--md-sys-color-on-surface-variant); line-height:1.7;
+  font-family:var(--md-ref-typeface-mono);
 }
-.info-box code { color:var(--accent); }
+.md-info-box code { color:var(--md-sys-color-primary); font-weight:500; }
 
-/* Gen options */
+/* ─── GENERATOR ─── */
 .gen-opts { display:flex; flex-wrap:wrap; gap:8px; }
 .gen-opt {
-  background:var(--surface2); border:1px solid var(--border);
-  border-radius:8px; padding:7px 12px;
-  font-size:11px; font-family:var(--mono); color:var(--muted);
+  background:var(--md-sys-color-surface-variant);
+  border:1.5px solid var(--md-sys-color-outline);
+  border-radius:var(--md-sys-shape-corner-full);
+  padding:8px 14px; font-size:13px; font-weight:500;
+  color:var(--md-sys-color-on-surface-variant);
   cursor:pointer; transition:all .15s; user-select:none;
 }
-.gen-opt.on { background:var(--accent-dim); color:var(--accent); border-color:rgba(0,229,160,.3); }
-.gen-length { display:flex; align-items:center; gap:10px; }
-.gen-length input[type=range] { flex:1; accent-color:var(--accent); }
-.gen-length span { font-family:var(--mono); font-size:12px; min-width:28px; }
+.gen-opt.on { background:var(--md-sys-color-primary-container); color:var(--md-sys-color-primary); border-color:var(--md-sys-color-primary); }
+
+.gen-length { display:flex; align-items:center; gap:12px; }
+.gen-length span { font-family:var(--md-ref-typeface-mono); font-size:13px; color:var(--md-sys-color-on-surface-variant); }
+.gen-length input[type=range] { flex:1; accent-color:var(--md-sys-color-primary); height:4px; }
+.gen-length-val { font-family:var(--md-ref-typeface-mono); font-size:14px; font-weight:600; color:var(--md-sys-color-on-surface); min-width:32px; text-align:center; }
+
 .gen-result {
-  background:var(--bg); border:1px solid var(--border); border-radius:8px;
-  padding:12px 14px; font-family:var(--mono); font-size:14px;
-  letter-spacing:1px; color:var(--accent); word-break:break-all;
-  cursor:pointer;
+  background:var(--md-sys-color-background);
+  border:1.5px solid var(--md-sys-color-outline);
+  border-radius:var(--md-sys-shape-corner-medium);
+  padding:14px 16px; font-family:var(--md-ref-typeface-mono);
+  font-size:15px; letter-spacing:1px;
+  color:var(--md-sys-color-primary); word-break:break-all;
+  cursor:pointer; line-height:1.7; text-align:center;
+  transition:border-color .15s;
 }
+.gen-result:active { border-color:var(--md-sys-color-primary); }
 
-/* Category manager */
-.cat-list-manage { display:flex; flex-direction:column; gap:6px; }
-.cat-manage-item {
-  display:flex; align-items:center; gap:10px;
-  background:var(--surface2); border:1px solid var(--border);
-  border-radius:8px; padding:10px 12px;
-}
-.cat-manage-emoji { font-size:18px; cursor:pointer; }
-.cat-manage-name { flex:1; font-size:13px; font-weight:600; }
-.cat-manage-count { font-size:10px; font-family:var(--mono); color:var(--muted); }
-
-/* Export format buttons */
-.export-formats { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+/* Export format */
+.export-formats { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:14px; }
 .fmt-btn {
-  background:var(--surface2); border:1px solid var(--border);
-  border-radius:10px; padding:14px 10px;
-  display:flex; flex-direction:column; align-items:center; gap:6px;
+  background:var(--md-sys-color-surface-variant);
+  border:1.5px solid var(--md-sys-color-outline);
+  border-radius:var(--md-sys-shape-corner-large);
+  padding:18px 12px;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
   cursor:pointer; transition:all .15s;
 }
-.fmt-btn:active { border-color:var(--accent); background:var(--accent-dim); }
-.fmt-icon { font-size:24px; }
-.fmt-label { font-size:11px; font-family:var(--mono); color:var(--muted); }
+.fmt-btn:active { border-color:var(--md-sys-color-primary); background:var(--md-sys-color-primary-container); }
+.fmt-icon { font-size:28px; }
+.fmt-label { font-size:12px; font-family:var(--md-ref-typeface-mono); color:var(--md-sys-color-on-surface-variant); text-align:center; font-weight:500; }
 
-/* Clipboard timer indicator */
-#clip-timer {
-  display:none; position:fixed; top:58px; right:14px; z-index:100;
-  background:var(--surface2); border:1px solid var(--warn);
-  border-radius:8px; padding:6px 12px;
-  font-size:11px; font-family:var(--mono); color:var(--warn);
+/* Category manage */
+.cat-list-manage { display:flex; flex-direction:column; gap:8px; }
+.cat-manage-item {
+  display:flex; align-items:center; gap:12px;
+  background:var(--md-sys-color-surface-variant);
+  border:1.5px solid var(--md-sys-color-outline-variant);
+  border-radius:var(--md-sys-shape-corner-medium);
+  padding:12px 14px;
 }
-#clip-timer.show { display:block; }
+.cat-manage-emoji { font-size:20px; cursor:pointer; }
+.cat-manage-name { flex:1; font-size:14px; font-weight:500; }
+.cat-manage-count { font-size:12px; font-family:var(--md-ref-typeface-mono); color:var(--md-sys-color-on-surface-variant); }
 
-/* Auto-lock indicator */
-#autolock-indicator {
-  display:none; position:fixed; top:58px; left:14px; z-index:100;
-  background:var(--surface2); border:1px solid var(--border);
-  border-radius:8px; padding:6px 12px;
-  font-size:11px; font-family:var(--mono); color:var(--muted);
+/* ─── Clipboard / Autolock indicators ─── */
+#clip-timer, #autolock-indicator {
+  display:none; position:fixed; z-index:100;
+  border-radius:var(--md-sys-shape-corner-full);
+  padding:7px 14px; font-size:12px; font-family:var(--md-ref-typeface-mono);
+  backdrop-filter:blur(8px);
 }
-#autolock-indicator.show { display:block; }
+#clip-timer { top:66px; right:16px; background:var(--md-sys-color-surface); border:1.5px solid var(--md-sys-color-warning); color:var(--md-sys-color-warning); }
+#autolock-indicator { top:66px; left:16px; background:var(--md-sys-color-surface); border:1.5px solid var(--md-sys-color-outline); color:var(--md-sys-color-on-surface-variant); }
+#clip-timer.show, #autolock-indicator.show { display:block; }
 
-/* Toast */
-.toast {
-  position:fixed; bottom:80px; left:50%; transform:translateX(-50%);
-  background:var(--surface2); border:1px solid var(--accent);
-  border-radius:10px; padding:10px 18px;
-  font-size:12px; font-family:var(--mono); color:var(--accent);
-  z-index:999; display:none; white-space:nowrap;
+/* ─── TOAST (MD3 Snackbar) ─── */
+.md-snackbar {
+  position:fixed; bottom:88px; left:50%; transform:translateX(-50%) translateY(16px);
+  background:var(--md-sys-color-surface-container-high);
+  border:1.5px solid var(--md-sys-color-primary);
+  border-radius:var(--md-sys-shape-corner-medium);
+  padding:12px 20px; font-size:13px; font-weight:500;
+  color:var(--md-sys-color-on-surface); z-index:999;
+  display:none; white-space:nowrap;
+  box-shadow:var(--md-sys-elevation-2);
+  font-family:var(--md-ref-typeface-brand);
 }
-.toast.show { display:block; animation:toastPop .25s ease; }
-@keyframes toastPop { from{opacity:0;transform:translateX(-50%) translateY(8px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+.md-snackbar.show { display:block; animation:snackIn .25s ease forwards; }
+@keyframes snackIn { from{opacity:0;transform:translateX(-50%) translateY(16px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
 </style>
 </head>
 <body>
 
 <!-- ═══ LOCK SCREEN ═══ -->
 <div id="lock-screen">
-  <div class="lock-logo-wrap">
-    <div class="lock-logo-icon">🔐</div>
-    <div class="lock-logo-title">Vault<span>Key</span></div>
-    <div class="lock-logo-sub">GESTOR DE CONTRASEÑAS OFFLINE</div>
+  <div class="lock-hero">
+    <div class="lock-icon-ring">
+      <svg width="40" height="40" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+    </div>
+    <div class="lock-title">Vault<em>Key</em></div>
+    <div class="lock-subtitle">Gestor de contraseñas offline</div>
   </div>
-  <div class="lock-card">
-    <div id="lock-err" class="err-box"></div>
+
+  <div class="md-card">
+    <div id="lock-err" class="md-err-chip">
+      <svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      <span id="lock-err-msg"></span>
+    </div>
     <div id="attempts-bar" class="attempts-bar" style="display:none"></div>
-    <div>
-      <div class="field-label">Contraseña maestra</div>
-      <div class="pw-wrap">
-        <input type="password" class="base-input" id="master-pw" placeholder="Ingresá tu contraseña" />
-        <button class="eye-btn" onclick="toggleEye('master-pw',this)">👁</button>
+
+    <div class="md-field">
+      <div class="md-field-label">Contraseña maestra</div>
+      <div class="md-input-wrap">
+        <input type="password" class="md-input" id="master-pw" placeholder="Ingresá tu contraseña" />
+        <button class="md-input-trail" onclick="toggleEye('master-pw',this)" aria-label="Ver contraseña">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+        </button>
       </div>
     </div>
-    <button class="btn-primary" onclick="unlock()">Desbloquear bóveda</button>
+
+    <button class="md-btn-filled" onclick="unlock()">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+      Desbloquear bóveda
+    </button>
+
     <div id="bio-btn-wrap" style="display:none">
-      <button class="bio-btn" onclick="unlockBio()">🫆 Usar huella dactilar</button>
+      <button class="md-btn-tonal" onclick="unlockBio()">
+        <svg width="20" height="20" viewBox="0 0 24 24"><path d="M17.81 4.47c-.08 0-.16-.02-.23-.06C15.66 3.42 14 3 12.01 3c-1.98 0-3.86.47-5.57 1.41-.24.13-.54.04-.68-.2-.13-.24-.04-.55.2-.68C7.82 2.52 9.86 2 12.01 2c2.13 0 3.99.47 6.03 1.52.25.13.34.43.21.67-.09.18-.26.28-.44.28zM3.5 9.72c-.1 0-.2-.03-.29-.09-.23-.16-.28-.47-.12-.7.99-1.4 2.25-2.5 3.75-3.27C9.98 4.04 14 4.03 17.15 6.07c1.5.77 2.76 1.86 3.75 3.25.16.22.11.54-.12.7-.23.16-.54.11-.7-.12-.9-1.26-2.04-2.25-3.39-2.94-2.87-1.83-6.65-1.84-9.53 0-1.35.69-2.51 1.7-3.4 2.96-.08.14-.23.2-.26.2v-.4zm6.25 12.07c-.13 0-.26-.05-.35-.15-.87-.87-1.34-1.43-2.01-2.64-.69-1.23-1.05-2.73-1.05-4.34 0-2.97 2.54-5.39 5.66-5.39s5.66 2.42 5.66 5.39c0 .28-.22.5-.5.5s-.5-.22-.5-.5c0-2.42-2.09-4.39-4.66-4.39-2.57 0-4.66 1.97-4.66 4.39 0 1.44.32 2.77.93 3.85.64 1.15 1.08 1.64 1.85 2.42.19.2.19.51 0 .71-.11.1-.24.15-.37.15zm7.17-1.85c-1.19 0-2.24-.3-3.1-.89-1.49-1.01-2.38-2.65-2.38-4.39 0-.28.22-.5.5-.5s.5.22.5.5c0 1.41.72 2.74 1.94 3.56.71.48 1.54.71 2.54.71.24 0 .64-.03 1.04-.1.27-.05.53.13.58.41.05.27-.13.53-.41.58-.57.11-1.07.12-1.21.12zM14.91 22c-.04 0-.09-.01-.13-.02-1.59-.44-2.63-1.03-3.72-2.1-1.4-1.39-2.17-3.24-2.17-5.22 0-1.62 1.38-2.94 3.08-2.94 1.7 0 3.08 1.32 3.08 2.94 0 1.07.93 1.94 2.08 1.94s2.08-.87 2.08-1.94c0-3.77-3.25-6.83-7.25-6.83-2.84 0-5.44 1.58-6.61 4.03-.39.81-.59 1.76-.59 2.8 0 .78.07 2.01.67 3.61.1.26-.03.55-.29.64-.26.1-.55-.04-.64-.29-.49-1.31-.73-2.61-.73-3.96 0-1.2.23-2.29.68-3.24 1.33-2.79 4.28-4.6 7.51-4.6 4.55 0 8.25 3.51 8.25 7.83 0 1.62-1.38 2.94-3.08 2.94s-3.08-1.32-3.08-2.94c0-1.07-.93-1.94-2.08-1.94s-2.08.87-2.08 1.94c0 1.71.66 3.31 1.87 4.51.95.94 1.86 1.46 3.27 1.85.27.07.42.35.35.61-.05.23-.26.38-.47.38z"/></svg>
+        Usar huella dactilar
+      </button>
     </div>
-    <div class="divider">o</div>
-    <button class="btn-ghost" onclick="document.getElementById('imp-init').click()">📂 Importar archivo .vault</button>
+
+    <div class="md-divider">o</div>
+
+    <button class="md-btn-outlined" onclick="document.getElementById('imp-init').click()">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/></svg>
+      Importar archivo .vault
+    </button>
     <input type="file" id="imp-init" accept=".vault,.csv" style="display:none" onchange="handleImportInit(this)">
-    <div class="hint">¿Primera vez? Escribí una contraseña nueva para crear tu bóveda.</div>
+
+    <p class="hint-text">¿Primera vez? Escribí una contraseña nueva para crear tu bóveda.</p>
   </div>
 </div>
 
-<!-- CLIPBOARD TIMER -->
-<div id="clip-timer">📋 Portapapeles se limpia en <span id="clip-countdown"></span>s</div>
-<!-- AUTOLOCK INDICATOR -->
-<div id="autolock-indicator">🔒 Bloqueo en <span id="al-countdown"></span>s</div>
+<!-- Clipboard timer -->
+<div id="clip-timer">
+  <svg width="12" height="12" viewBox="0 0 24 24" style="display:inline;vertical-align:middle;margin-right:4px"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+  Portapapeles en <span id="clip-countdown"></span>s
+</div>
+<div id="autolock-indicator">
+  <svg width="12" height="12" viewBox="0 0 24 24" style="display:inline;vertical-align:middle;margin-right:4px"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
+  Bloqueo en <span id="al-countdown"></span>s
+</div>
 
 <!-- ═══ APP ═══ -->
 <div id="app">
-  <div class="topbar">
-    <span class="topbar-logo">Vault<span>Key</span></span>
-    <span class="badge ok" id="entry-badge">0 entradas</span>
+
+  <!-- MD3 Top App Bar -->
+  <div class="md-top-bar">
+    <div class="md-top-bar-title">Vault<em>Key</em></div>
+    <span class="md-chip-badge" id="entry-badge">0 entradas</span>
     <div class="topbar-spacer"></div>
-    <button class="icon-btn-top" onclick="openGenModal()" title="Generador">⚡</button>
-    <button class="icon-btn-top danger" onclick="lockVault()" title="Bloquear">🔒</button>
+    <button class="md-icon-btn tonal" onclick="openGenModal()" title="Generador">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path d="M7 4V2H5v2H3v2h2v2h2V6h2V4H7zm10 14v-2h-2v2h-2v2h2v2h2v-2h2v-2h-2zM17 2l-1.25 2.75L13 6l2.75 1.25L17 10l1.25-2.75L21 6l-2.75-1.25L17 2zm-7.5 9.5l-1.25 2.75L5.5 15.5l2.75 1.25L9.5 19.5l1.25-2.75L13.5 15.5l-2.75-1.25L9.5 11.5z"/></svg>
+    </button>
+    <button class="md-icon-btn tonal danger" onclick="lockVault()" title="Bloquear">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+    </button>
   </div>
 
+  <!-- Install banner -->
   <div id="install-banner">
     <div class="install-text"><strong>Instalá VaultKey</strong> en tu pantalla de inicio para acceder sin el navegador.</div>
     <div class="install-btns">
@@ -569,87 +894,125 @@ body::before {
 
   <!-- PAGE: VAULT -->
   <div class="page active" id="page-vault">
-    <div class="row">
-      <div class="search-wrap">
-        <span class="search-icon">🔍</span>
-        <input type="text" class="search-in" id="search" placeholder="Buscar..." oninput="renderList()">
+    <div class="search-row">
+      <div class="md-search-field">
+        <span class="md-search-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        </span>
+        <input type="text" class="md-search-input" id="search" placeholder="Buscar entradas..." oninput="renderList()">
       </div>
-      <button class="btn-add" onclick="openEntryModal(null)">＋</button>
+      <button class="md-fab" onclick="openEntryModal(null)" aria-label="Nueva entrada">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+      </button>
     </div>
-    <div class="chips" id="cat-chips"></div>
+    <div class="md-filter-chips" id="cat-chips"></div>
     <div class="pw-list" id="pw-list"></div>
   </div>
 
   <!-- PAGE: STATS -->
   <div class="page" id="page-stats">
     <div class="stats-grid">
-      <div class="stat-card"><div class="stat-val" id="st-total">0</div><div class="stat-label">Total entradas</div></div>
-      <div class="stat-card"><div class="stat-val danger" id="st-weak">0</div><div class="stat-label">Contraseñas débiles</div></div>
-      <div class="stat-card"><div class="stat-val" id="st-strong">0</div><div class="stat-label">Contraseñas fuertes</div></div>
-      <div class="stat-card"><div class="stat-val warn" id="st-nopass">0</div><div class="stat-label">Sin contraseña</div></div>
+      <div class="md-stat-card">
+        <div class="md-stat-icon"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg></div>
+        <div class="md-stat-val" id="st-total">0</div>
+        <div class="md-stat-label">Total entradas</div>
+      </div>
+      <div class="md-stat-card">
+        <div class="md-stat-icon" style="color:var(--md-sys-color-error)"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 4l5 2.18V11c0 3.47-2.34 6.71-5 7.93-2.66-1.22-5-4.46-5-7.93V7.18L12 5z"/></svg></div>
+        <div class="md-stat-val danger" id="st-weak">0</div>
+        <div class="md-stat-label">Contraseñas débiles</div>
+      </div>
+      <div class="md-stat-card">
+        <div class="md-stat-icon"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg></div>
+        <div class="md-stat-val" id="st-strong">0</div>
+        <div class="md-stat-label">Contraseñas fuertes</div>
+      </div>
+      <div class="md-stat-card">
+        <div class="md-stat-icon" style="color:var(--md-sys-color-warning)"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div>
+        <div class="md-stat-val warn" id="st-nopass">0</div>
+        <div class="md-stat-label">Sin contraseña</div>
+      </div>
     </div>
     <div class="pw-list" id="stats-list"></div>
   </div>
 
-  <!-- PAGE: EXPORT/IMPORT -->
+  <!-- PAGE: BACKUP -->
   <div class="page" id="page-backup">
-    <div class="s-section">
-      <div class="s-title">Exportar</div>
-      <div class="s-card">
-        <div class="export-formats" style="padding:12px">
-          <div class="fmt-btn" onclick="openExportModal('vault')"><div class="fmt-icon">🔐</div><div class="fmt-label">.vault (encriptado)</div></div>
-          <div class="fmt-btn" onclick="exportFormat('csv')"><div class="fmt-icon">📄</div><div class="fmt-label">CSV</div></div>
-          <div class="fmt-btn" onclick="exportFormat('xlsx')"><div class="fmt-icon">📊</div><div class="fmt-label">Excel (.xlsx)</div></div>
-          <div class="fmt-btn" onclick="exportFormat('pdf')"><div class="fmt-icon">📑</div><div class="fmt-label">PDF</div></div>
+    <div class="md-section">
+      <div class="md-section-title">Exportar</div>
+      <div class="md-list-card">
+        <div class="export-formats">
+          <div class="fmt-btn" onclick="openExportModal('vault')">
+            <div class="fmt-icon">🔐</div>
+            <div class="fmt-label">.vault (encriptado)</div>
+          </div>
+          <div class="fmt-btn" onclick="exportFormat('csv')">
+            <div class="fmt-icon">📄</div>
+            <div class="fmt-label">CSV</div>
+          </div>
+          <div class="fmt-btn" onclick="exportFormat('xlsx')">
+            <div class="fmt-icon">📊</div>
+            <div class="fmt-label">Excel (.xlsx)</div>
+          </div>
+          <div class="fmt-btn" onclick="exportFormat('pdf')">
+            <div class="fmt-icon">📑</div>
+            <div class="fmt-label">PDF</div>
+          </div>
         </div>
-        <div style="padding:0 12px 12px">
-          <div class="info-box">⚠️ CSV, XLS y PDF se exportan <code>SIN encriptación</code>. Usá .vault para backups seguros.</div>
+        <div style="padding:0 14px 14px">
+          <div class="md-info-box">⚠️ CSV, XLS y PDF se exportan <code>SIN encriptación</code>. Usá .vault para backups seguros.</div>
         </div>
       </div>
     </div>
-    <div class="s-section">
-      <div class="s-title">Importar</div>
-      <div class="s-card">
-        <div class="s-row" onclick="document.getElementById('imp-vault').click()">
-          <span class="s-icon">🔐</span>
-          <div class="s-info"><div class="s-label">Importar .vault</div><div class="s-sub">Backup encriptado</div></div>
-          <span class="s-right">›</span>
+
+    <div class="md-section">
+      <div class="md-section-title">Importar</div>
+      <div class="md-list-card">
+        <div class="md-list-item" onclick="document.getElementById('imp-vault').click()">
+          <div class="md-list-icon primary">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+          </div>
+          <div class="md-list-text"><div class="md-list-label">Importar .vault</div><div class="md-list-sub">Backup encriptado</div></div>
+          <span class="md-list-trail">›</span>
         </div>
-        <div class="s-row" onclick="document.getElementById('imp-csv').click()">
-          <span class="s-icon">📄</span>
-          <div class="s-info"><div class="s-label">Importar CSV</div><div class="s-sub">Compatible con otros gestores</div></div>
-          <span class="s-right">›</span>
+        <div class="md-list-item" onclick="document.getElementById('imp-csv').click()">
+          <div class="md-list-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11zM8 15.01l1.41 1.41L11 14.84V19h2v-4.16l1.59 1.59L16 15.01 12.01 11 8 15.01z"/></svg>
+          </div>
+          <div class="md-list-text"><div class="md-list-label">Importar CSV</div><div class="md-list-sub">Compatible con otros gestores</div></div>
+          <span class="md-list-trail">›</span>
         </div>
         <input type="file" id="imp-vault" accept=".vault" style="display:none" onchange="handleImport(this,'vault')">
         <input type="file" id="imp-csv" accept=".csv" style="display:none" onchange="handleImport(this,'csv')">
       </div>
     </div>
-    <div class="s-section">
-      <div class="s-title">Autorespaldo</div>
-      <div class="s-card">
-        <div class="s-row no-tap">
-          <span class="s-icon">🔄</span>
-          <div class="s-info"><div class="s-label">Respaldo automático al salir</div><div class="s-sub">Descarga .vault al bloquear</div></div>
-          <label class="toggle">
+
+    <div class="md-section">
+      <div class="md-section-title">Autorespaldo</div>
+      <div class="md-list-card">
+        <div class="md-list-item no-tap">
+          <div class="md-list-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></div>
+          <div class="md-list-text"><div class="md-list-label">Respaldo automático al salir</div><div class="md-list-sub">Descarga .vault al bloquear</div></div>
+          <label class="md-switch">
             <input type="checkbox" id="cfg-autobackup" onchange="saveCfg()">
-            <div class="toggle-track"></div><div class="toggle-thumb"></div>
+            <div class="md-switch-track"></div><div class="md-switch-thumb"></div>
           </label>
         </div>
-        <div class="s-row no-tap">
-          <span class="s-icon">📅</span>
-          <div class="s-info"><div class="s-label">Respaldo diario</div><div class="s-sub">1 vez por día al abrir la app</div></div>
-          <label class="toggle">
+        <div class="md-list-item no-tap">
+          <div class="md-list-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg></div>
+          <div class="md-list-text"><div class="md-list-label">Respaldo diario</div><div class="md-list-sub">1 vez por día al abrir la app</div></div>
+          <label class="md-switch">
             <input type="checkbox" id="cfg-dailybackup" onchange="saveCfg()">
-            <div class="toggle-track"></div><div class="toggle-thumb"></div>
+            <div class="md-switch-track"></div><div class="md-switch-thumb"></div>
           </label>
         </div>
-        <div class="s-row no-tap">
-          <span class="s-icon">📦</span>
-          <div class="s-info"><div class="s-label">Máx. respaldos recordados</div><div class="s-sub">Solo informativo (archivos en Descargas)</div></div>
-          <div class="stepper">
-            <div class="step-btn" onclick="stepCfg('maxBackups',-1)">−</div>
-            <div class="step-val" id="val-maxBackups">5</div>
-            <div class="step-btn" onclick="stepCfg('maxBackups',1)">+</div>
+        <div class="md-list-item no-tap">
+          <div class="md-list-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/></svg></div>
+          <div class="md-list-text"><div class="md-list-label">Máx. respaldos recordados</div><div class="md-list-sub">Solo informativo</div></div>
+          <div class="md-stepper">
+            <div class="md-step-btn" onclick="stepCfg('maxBackups',-1)">−</div>
+            <div class="md-step-val" id="val-maxBackups">5</div>
+            <div class="md-step-btn" onclick="stepCfg('maxBackups',1)">+</div>
           </div>
         </div>
       </div>
@@ -659,281 +1022,289 @@ body::before {
   <!-- PAGE: SETTINGS -->
   <div class="page" id="page-settings">
 
-    <div class="s-section">
-      <div class="s-title">Seguridad</div>
-      <div class="s-card">
-        <div class="s-row no-tap">
-          <span class="s-icon">🫆</span>
-          <div class="s-info"><div class="s-label">Acceso biométrico</div><div class="s-sub">Huella / Face ID</div></div>
-          <label class="toggle">
-            <input type="checkbox" id="cfg-bio" onchange="toggleBio()">
-            <div class="toggle-track"></div><div class="toggle-thumb"></div>
-          </label>
+    <div class="md-section">
+      <div class="md-section-title">Seguridad</div>
+      <div class="md-list-card">
+        <div class="md-list-item no-tap">
+          <div class="md-list-icon primary"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M17.81 4.47c-.08 0-.16-.02-.23-.06C15.66 3.42 14 3 12.01 3c-1.98 0-3.86.47-5.57 1.41-.24.13-.54.04-.68-.2-.13-.24-.04-.55.2-.68C7.82 2.52 9.86 2 12.01 2c2.13 0 3.99.47 6.03 1.52.25.13.34.43.21.67-.09.18-.26.28-.44.28zM3.5 9.72c-.1 0-.2-.03-.29-.09-.23-.16-.28-.47-.12-.7.99-1.4 2.25-2.5 3.75-3.27C9.98 4.04 14 4.03 17.15 6.07c1.5.77 2.76 1.86 3.75 3.25.16.22.11.54-.12.7-.23.16-.54.11-.7-.12-.9-1.26-2.04-2.25-3.39-2.94-2.87-1.83-6.65-1.84-9.53 0-1.35.69-2.51 1.7-3.4 2.96-.08.14-.23.2-.26.2v-.4zm6.25 12.07c-.13 0-.26-.05-.35-.15-.87-.87-1.34-1.43-2.01-2.64-.69-1.23-1.05-2.73-1.05-4.34 0-2.97 2.54-5.39 5.66-5.39s5.66 2.42 5.66 5.39c0 .28-.22.5-.5.5s-.5-.22-.5-.5c0-2.42-2.09-4.39-4.66-4.39-2.57 0-4.66 1.97-4.66 4.39 0 1.44.32 2.77.93 3.85.64 1.15 1.08 1.64 1.85 2.42.19.2.19.51 0 .71-.11.1-.24.15-.37.15z"/></svg></div>
+          <div class="md-list-text"><div class="md-list-label">Acceso biométrico</div><div class="md-list-sub">Huella / Face ID</div></div>
+          <label class="md-switch"><input type="checkbox" id="cfg-bio" onchange="toggleBio()"><div class="md-switch-track"></div><div class="md-switch-thumb"></div></label>
         </div>
-        <div class="s-row no-tap">
-          <span class="s-icon">⏱</span>
-          <div class="s-info"><div class="s-label">Autobloqueo</div><div class="s-sub">Bloquear por inactividad</div></div>
-          <label class="toggle">
-            <input type="checkbox" id="cfg-autolock" onchange="saveCfg()">
-            <div class="toggle-track"></div><div class="toggle-thumb"></div>
-          </label>
+        <div class="md-list-item no-tap">
+          <div class="md-list-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg></div>
+          <div class="md-list-text"><div class="md-list-label">Autobloqueo</div><div class="md-list-sub">Bloquear por inactividad</div></div>
+          <label class="md-switch"><input type="checkbox" id="cfg-autolock" onchange="saveCfg()"><div class="md-switch-track"></div><div class="md-switch-thumb"></div></label>
         </div>
-        <div class="s-row no-tap">
-          <span class="s-icon">🕐</span>
-          <div class="s-info"><div class="s-label">Tiempo de autobloqueo</div><div class="s-sub">Minutos de inactividad</div></div>
-          <div class="stepper">
-            <div class="step-btn" onclick="stepCfg('autoLockMin',-1)">−</div>
-            <div class="step-val" id="val-autoLockMin">2</div>
-            <div class="step-btn" onclick="stepCfg('autoLockMin',1)">+</div>
+        <div class="md-list-item no-tap">
+          <div class="md-list-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg></div>
+          <div class="md-list-text"><div class="md-list-label">Tiempo de autobloqueo</div><div class="md-list-sub">Minutos de inactividad</div></div>
+          <div class="md-stepper">
+            <div class="md-step-btn" onclick="stepCfg('autoLockMin',-1)">−</div>
+            <div class="md-step-val" id="val-autoLockMin">2</div>
+            <div class="md-step-btn" onclick="stepCfg('autoLockMin',1)">+</div>
           </div>
         </div>
-        <div class="s-row no-tap">
-          <span class="s-icon">📱</span>
-          <div class="s-info"><div class="s-label">Bloquear al apagar pantalla</div><div class="s-sub">Se bloquea al minimizar</div></div>
-          <label class="toggle">
-            <input type="checkbox" id="cfg-lockOnHide" onchange="saveCfg()">
-            <div class="toggle-track"></div><div class="toggle-thumb"></div>
-          </label>
+        <div class="md-list-item no-tap">
+          <div class="md-list-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg></div>
+          <div class="md-list-text"><div class="md-list-label">Bloquear al apagar pantalla</div><div class="md-list-sub">Se bloquea al minimizar</div></div>
+          <label class="md-switch"><input type="checkbox" id="cfg-lockOnHide" onchange="saveCfg()"><div class="md-switch-track"></div><div class="md-switch-thumb"></div></label>
         </div>
-        <div class="s-row" onclick="openChangePwModal()">
-          <span class="s-icon">🔑</span>
-          <div class="s-info"><div class="s-label">Cambiar contraseña maestra</div><div class="s-sub">Reencripta la bóveda completa</div></div>
-          <span class="s-right">›</span>
+        <div class="md-list-item" onclick="openChangePwModal()">
+          <div class="md-list-icon primary"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg></div>
+          <div class="md-list-text"><div class="md-list-label">Cambiar contraseña maestra</div><div class="md-list-sub">Reencripta la bóveda completa</div></div>
+          <span class="md-list-trail">›</span>
         </div>
       </div>
     </div>
 
-    <div class="s-section">
-      <div class="s-title">Autodestrucción</div>
-      <div class="s-card">
-        <div class="s-row no-tap">
-          <span class="s-icon">💣</span>
-          <div class="s-info"><div class="s-label">Borrar tras intentos fallidos</div><div class="s-sub">Elimina la bóveda si falla X veces</div></div>
-          <label class="toggle">
-            <input type="checkbox" id="cfg-selfDestruct" onchange="saveCfg()">
-            <div class="toggle-track"></div><div class="toggle-thumb"></div>
-          </label>
+    <div class="md-section">
+      <div class="md-section-title">Autodestrucción</div>
+      <div class="md-list-card">
+        <div class="md-list-item no-tap">
+          <div class="md-list-icon danger"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5l-1-1h-5l-1 1H5v2h14V4z"/></svg></div>
+          <div class="md-list-text"><div class="md-list-label">Borrar tras intentos fallidos</div><div class="md-list-sub">Elimina la bóveda si falla X veces</div></div>
+          <label class="md-switch"><input type="checkbox" id="cfg-selfDestruct" onchange="saveCfg()"><div class="md-switch-track"></div><div class="md-switch-thumb"></div></label>
         </div>
-        <div class="s-row no-tap">
-          <span class="s-icon">🔢</span>
-          <div class="s-info"><div class="s-label">Intentos máximos fallidos</div><div class="s-sub">Antes de borrar la bóveda</div></div>
-          <div class="stepper">
-            <div class="step-btn" onclick="stepCfg('maxAttempts',-1)">−</div>
-            <div class="step-val" id="val-maxAttempts">5</div>
-            <div class="step-btn" onclick="stepCfg('maxAttempts',1)">+</div>
+        <div class="md-list-item no-tap">
+          <div class="md-list-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M11.5 2C6.81 2 3 5.81 3 10.5S6.81 19 11.5 19h.5v3c4.86-2.34 8-7 8-11.5C20 5.81 16.19 2 11.5 2zm1 14.5h-2v-2h2v2zm0-4h-2c0-3.25 3-3 3-5 0-1.1-.9-2-2-2s-2 .9-2 2h-2c0-2.21 1.79-4 4-4s4 1.79 4 4c0 2.5-3 2.75-3 5z"/></svg></div>
+          <div class="md-list-text"><div class="md-list-label">Intentos máximos fallidos</div><div class="md-list-sub">Antes de borrar la bóveda</div></div>
+          <div class="md-stepper">
+            <div class="md-step-btn" onclick="stepCfg('maxAttempts',-1)">−</div>
+            <div class="md-step-val" id="val-maxAttempts">5</div>
+            <div class="md-step-btn" onclick="stepCfg('maxAttempts',1)">+</div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="s-section">
-      <div class="s-title">Portapapeles</div>
-      <div class="s-card">
-        <div class="s-row no-tap">
-          <span class="s-icon">📋</span>
-          <div class="s-info"><div class="s-label">Limpiar portapapeles</div><div class="s-sub">Auto-borrar tras copiar</div></div>
-          <label class="toggle">
-            <input type="checkbox" id="cfg-clearClip" onchange="saveCfg()">
-            <div class="toggle-track"></div><div class="toggle-thumb"></div>
-          </label>
+    <div class="md-section">
+      <div class="md-section-title">Portapapeles</div>
+      <div class="md-list-card">
+        <div class="md-list-item no-tap">
+          <div class="md-list-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></div>
+          <div class="md-list-text"><div class="md-list-label">Limpiar portapapeles</div><div class="md-list-sub">Auto-borrar tras copiar</div></div>
+          <label class="md-switch"><input type="checkbox" id="cfg-clearClip" onchange="saveCfg()"><div class="md-switch-track"></div><div class="md-switch-thumb"></div></label>
         </div>
-        <div class="s-row no-tap">
-          <span class="s-icon">⏳</span>
-          <div class="s-info"><div class="s-label">Tiempo de limpieza</div><div class="s-sub">Segundos hasta borrar</div></div>
-          <div class="stepper">
-            <div class="step-btn" onclick="stepCfg('clipSec',-5,5,120)">−</div>
-            <div class="step-val" id="val-clipSec">30</div>
-            <div class="step-btn" onclick="stepCfg('clipSec',5,5,120)">+</div>
+        <div class="md-list-item no-tap">
+          <div class="md-list-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm4.2 14.2L11 13V7h1.5v5.2l4.5 2.7-.8 1.3z"/></svg></div>
+          <div class="md-list-text"><div class="md-list-label">Tiempo de limpieza</div><div class="md-list-sub">Segundos hasta borrar</div></div>
+          <div class="md-stepper">
+            <div class="md-step-btn" onclick="stepCfg('clipSec',-5,5,120)">−</div>
+            <div class="md-step-val" id="val-clipSec">30</div>
+            <div class="md-step-btn" onclick="stepCfg('clipSec',5,5,120)">+</div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="s-section">
-      <div class="s-title">Apariencia</div>
-      <div class="s-card">
+    <div class="md-section">
+      <div class="md-section-title">Apariencia</div>
+      <div class="md-list-card">
         <div class="theme-swatches">
-          <div class="swatch active" style="background:#00e5a0" data-theme="" onclick="setTheme('',this)" title="Verde"></div>
+          <div class="swatch active" style="background:#00c97a" data-theme="" onclick="setTheme('',this)" title="Verde"></div>
           <div class="swatch" style="background:#b06ef3" data-theme="purple" onclick="setTheme('purple',this)" title="Morado"></div>
-          <div class="swatch" style="background:#4dabf7" data-theme="blue" onclick="setTheme('blue',this)" title="Azul"></div>
-          <div class="swatch" style="background:#ff7f50" data-theme="orange" onclick="setTheme('orange',this)" title="Naranja"></div>
-          <div class="swatch" style="background:#f06595" data-theme="pink" onclick="setTheme('pink',this)" title="Rosa"></div>
+          <div class="swatch" style="background:#4da6ff" data-theme="blue" onclick="setTheme('blue',this)" title="Azul"></div>
+          <div class="swatch" style="background:#ff8c42" data-theme="orange" onclick="setTheme('orange',this)" title="Naranja"></div>
+          <div class="swatch" style="background:#f26fa0" data-theme="pink" onclick="setTheme('pink',this)" title="Rosa"></div>
         </div>
         <div class="light-toggle-row">
-          <span class="light-toggle-label">☀️ Modo claro</span>
-          <label class="toggle">
-            <input type="checkbox" id="cfg-light" onchange="toggleLight()">
-            <div class="toggle-track"></div><div class="toggle-thumb"></div>
-          </label>
+          <span class="light-toggle-label">
+            <svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:6px"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/></svg>
+            Modo claro
+          </span>
+          <label class="md-switch"><input type="checkbox" id="cfg-light" onchange="toggleLight()"><div class="md-switch-track"></div><div class="md-switch-thumb"></div></label>
         </div>
       </div>
     </div>
 
-    <div class="s-section">
-      <div class="s-title">Categorías</div>
-      <div class="s-card">
-        <div class="s-row" onclick="openCatModal()">
-          <span class="s-icon">🏷</span>
-          <div class="s-info"><div class="s-label">Administrar categorías</div><div class="s-sub">Crear, editar y eliminar</div></div>
-          <span class="s-right">›</span>
+    <div class="md-section">
+      <div class="md-section-title">Categorías</div>
+      <div class="md-list-card">
+        <div class="md-list-item" onclick="openCatModal()">
+          <div class="md-list-icon primary"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 6h-2.18c.07-.44.18-.88.18-1.34 0-2.58-2.09-4.66-4.67-4.66-1.28 0-2.44.5-3.29 1.32L9 3 7.96 1.32C7.11.5 5.96 0 4.67 0 2.09 0 0 2.08 0 4.66c0 .46.11.9.18 1.34H0v2h20c1.1 0 2 .9 2 2v9c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2v-5H0v5c0 2.21 1.79 4 4 4h16c2.21 0 4-1.79 4-4V8c0-2.21-1.79-4-4-4zM4.67 4C3.2 4 2 2.8 2 1.34 2 .6 2.29 0 2.67 0h4c.37 0 .67.6.67 1.34C7.34 2.8 6.14 4 4.67 4zm14.66 0c-1.47 0-2.67-1.2-2.67-2.66C16.66.6 16.96 0 17.33 0h4c.37 0 .67.6.67 1.34C22 2.8 20.8 4 19.33 4z"/></svg></div>
+          <div class="md-list-text"><div class="md-list-label">Administrar categorías</div><div class="md-list-sub">Crear, editar y eliminar</div></div>
+          <span class="md-list-trail">›</span>
         </div>
       </div>
     </div>
 
-    <div class="s-section">
-      <div class="s-title">Acerca de</div>
-      <div class="s-card">
-        <div class="s-row no-tap">
-          <span class="s-icon">🛡</span>
-          <div class="s-info"><div class="s-label">VaultKey PWA v2.0</div><div class="s-sub">AES-256-GCM · Offline · Sin servidores</div></div>
+    <div class="md-section">
+      <div class="md-section-title">Acerca de</div>
+      <div class="md-list-card">
+        <div class="md-list-item no-tap">
+          <div class="md-list-icon primary"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 4l5 2.18V11c0 3.47-2.34 6.71-5 7.93-2.66-1.22-5-4.46-5-7.93V7.18L12 5z"/></svg></div>
+          <div class="md-list-text"><div class="md-list-label">VaultKey PWA v2.1</div><div class="md-list-sub">AES-256-GCM · Offline · Sin servidores</div></div>
         </div>
       </div>
     </div>
 
-    <div class="s-section">
-      <div class="s-title">Zona de peligro</div>
-      <div class="s-card">
-        <div class="s-row danger" onclick="clearVault()">
-          <span class="s-icon">🗑</span>
-          <div class="s-info"><div class="s-label">Borrar toda la bóveda</div><div class="s-sub">Acción irreversible</div></div>
-          <span class="s-right">›</span>
+    <div class="md-section">
+      <div class="md-section-title">Zona de peligro</div>
+      <div class="md-list-card">
+        <div class="md-list-item danger" onclick="clearVault()">
+          <div class="md-list-icon danger"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5l-1-1h-5l-1 1H5v2h14V4z"/></svg></div>
+          <div class="md-list-text"><div class="md-list-label">Borrar toda la bóveda</div><div class="md-list-sub">Acción irreversible</div></div>
+          <span class="md-list-trail">›</span>
         </div>
       </div>
     </div>
 
   </div><!-- /page-settings -->
 
-  <!-- BOTTOM NAV -->
-  <div class="bottom-nav">
-    <button class="nav-tab active" id="tab-vault" onclick="showPage('vault')"><span class="nav-icon">🔑</span>Bóveda</button>
-    <button class="nav-tab" id="tab-stats" onclick="showPage('stats')"><span class="nav-icon">📊</span>Análisis</button>
-    <button class="nav-tab" id="tab-backup" onclick="showPage('backup')"><span class="nav-icon">💾</span>Backup</button>
-    <button class="nav-tab" id="tab-settings" onclick="showPage('settings')"><span class="nav-icon">⚙️</span>Ajustes</button>
-  </div>
+  <!-- MD3 Navigation Bar -->
+  <nav class="md-nav-bar">
+    <button class="md-nav-item active" id="tab-vault" onclick="showPage('vault')">
+      <div class="md-nav-indicator">
+        <svg width="22" height="22" viewBox="0 0 24 24"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
+      </div>
+      Bóveda
+    </button>
+    <button class="md-nav-item" id="tab-stats" onclick="showPage('stats')">
+      <div class="md-nav-indicator">
+        <svg width="22" height="22" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+      </div>
+      Análisis
+    </button>
+    <button class="md-nav-item" id="tab-backup" onclick="showPage('backup')">
+      <div class="md-nav-indicator">
+        <svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+      </div>
+      Backup
+    </button>
+    <button class="md-nav-item" id="tab-settings" onclick="showPage('settings')">
+      <div class="md-nav-indicator">
+        <svg width="22" height="22" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+      </div>
+      Ajustes
+    </button>
+  </nav>
+
 </div><!-- /app -->
 
 <!-- ═══ MODALS ═══ -->
 
-<!-- ENTRY MODAL -->
-<div class="modal-overlay" id="entry-modal">
-<div class="modal">
-  <div class="modal-handle"></div>
-  <div class="modal-header">
-    <div class="modal-title" id="entry-modal-title">Nueva entrada</div>
-    <button class="modal-close" onclick="closeModal('entry-modal')">✕</button>
+<!-- Entry Modal -->
+<div class="md-overlay" id="entry-modal">
+  <div class="md-sheet">
+    <div class="md-sheet-handle"></div>
+    <div class="md-sheet-header">
+      <div class="md-sheet-title" id="entry-modal-title">Nueva entrada</div>
+      <button class="md-sheet-close" onclick="closeModal('entry-modal')">✕</button>
+    </div>
+    <div class="mf"><label>Nombre *</label><input type="text" id="f-name" placeholder="Gmail, Netflix, Banco..."></div>
+    <div class="mf-row">
+      <div class="mf" style="flex:0 0 72px"><label>Ícono</label><input type="text" id="f-icon" placeholder="🌐" maxlength="4" style="text-align:center;font-size:20px;padding:8px"></div>
+      <div class="mf"><label>Categoría</label><select id="f-cat"></select></div>
+    </div>
+    <div class="mf"><label>Usuario / Email</label><input type="text" id="f-user" placeholder="usuario@ejemplo.com" autocomplete="off"></div>
+    <div class="mf">
+      <label>Contraseña</label>
+      <div class="pw-field-wrap">
+        <input type="password" id="f-pw" placeholder="Contraseña" oninput="updateStrength()" autocomplete="new-password">
+        <div class="pw-field-actions">
+          <button class="mini-btn" onclick="toggleEye('f-pw',this)">👁</button>
+          <button class="mini-btn" onclick="quickGen()">⚡</button>
+        </div>
+      </div>
+      <div class="strength-bar str-0" id="strength-bar"></div>
+    </div>
+    <div class="mf"><label>URL</label><input type="url" id="f-url" placeholder="https://..."></div>
+    <div class="mf"><label>Notas</label><textarea id="f-notes" placeholder="Notas adicionales..."></textarea></div>
+    <div class="md-sheet-footer">
+      <button class="md-btn-cancel" onclick="closeModal('entry-modal')">Cancelar</button>
+      <button class="md-btn-save" onclick="saveEntry()">Guardar</button>
+    </div>
   </div>
-  <div class="f"><label>Nombre *</label><input type="text" id="f-name" placeholder="Gmail, Netflix, Banco..."></div>
-  <div class="f-row">
-    <div class="f" style="flex:0 0 72px"><label>Ícono</label><input type="text" id="f-icon" placeholder="🌐" maxlength="4" style="text-align:center;font-size:20px;padding:8px"></div>
-    <div class="f"><label>Categoría</label><select id="f-cat"></select></div>
+</div>
+
+<!-- Generator Modal -->
+<div class="md-overlay" id="gen-modal">
+  <div class="md-sheet">
+    <div class="md-sheet-handle"></div>
+    <div class="md-sheet-header">
+      <div class="md-sheet-title">Generador de contraseñas</div>
+      <button class="md-sheet-close" onclick="closeModal('gen-modal')">✕</button>
+    </div>
+    <div class="gen-length">
+      <span>Longitud</span>
+      <input type="range" id="gen-len" min="8" max="64" value="20" oninput="document.getElementById('gen-len-val').textContent=this.value;generatePw()">
+      <span class="gen-length-val" id="gen-len-val">20</span>
+    </div>
+    <div class="gen-opts">
+      <div class="gen-opt on" id="go-upper" onclick="toggleOpt(this,'upper')">A–Z Mayúsculas</div>
+      <div class="gen-opt on" id="go-lower" onclick="toggleOpt(this,'lower')">a–z Minúsculas</div>
+      <div class="gen-opt on" id="go-nums" onclick="toggleOpt(this,'nums')">0–9 Números</div>
+      <div class="gen-opt on" id="go-syms" onclick="toggleOpt(this,'syms')">!@# Símbolos</div>
+      <div class="gen-opt" id="go-amb" onclick="toggleOpt(this,'noamb')">Sin ambiguos</div>
+    </div>
+    <div class="gen-result" id="gen-result" onclick="copyGenPw()">Tocá para copiar</div>
+    <button class="md-btn-save" onclick="generatePw()">🔄 Regenerar</button>
   </div>
-  <div class="f"><label>Usuario / Email</label><input type="text" id="f-user" placeholder="usuario@ejemplo.com" autocomplete="off"></div>
-  <div class="f">
-    <label>Contraseña</label>
-    <div class="pw-gen-wrap">
-      <input type="password" id="f-pw" placeholder="Contraseña" oninput="updateStrength()" autocomplete="new-password">
-      <div class="pw-gen-actions">
-        <button class="mini-btn" onclick="toggleEye('f-pw',this)">👁</button>
-        <button class="mini-btn" onclick="quickGen()">⚡</button>
+</div>
+
+<!-- Export Vault Modal -->
+<div class="md-overlay" id="export-modal">
+  <div class="md-sheet">
+    <div class="md-sheet-handle"></div>
+    <div class="md-sheet-header">
+      <div class="md-sheet-title">Exportar bóveda</div>
+      <button class="md-sheet-close" onclick="closeModal('export-modal')">✕</button>
+    </div>
+    <div class="md-info-box">Archivo <code>.vault</code> encriptado con <code>AES-256-GCM</code>. Solo abre con tu contraseña maestra.</div>
+    <div class="mf">
+      <label>Confirmar contraseña maestra</label>
+      <div class="pw-field-wrap">
+        <input type="password" id="exp-pw" placeholder="Contraseña maestra" style="padding-right:48px">
+        <div class="pw-field-actions" style="right:8px">
+          <button class="mini-btn" onclick="toggleEye('exp-pw',this)">👁</button>
+        </div>
       </div>
     </div>
-    <div class="strength-bar str-0" id="strength-bar"></div>
-  </div>
-  <div class="f"><label>URL</label><input type="url" id="f-url" placeholder="https://..."></div>
-  <div class="f"><label>Notas</label><textarea id="f-notes" placeholder="Notas adicionales..."></textarea></div>
-  <div class="modal-footer">
-    <button class="btn-cancel" onclick="closeModal('entry-modal')">Cancelar</button>
-    <button class="btn-save" onclick="saveEntry()">Guardar</button>
-  </div>
-</div>
-</div>
-
-<!-- GENERATOR MODAL -->
-<div class="modal-overlay" id="gen-modal">
-<div class="modal">
-  <div class="modal-handle"></div>
-  <div class="modal-header">
-    <div class="modal-title">⚡ Generador de contraseñas</div>
-    <button class="modal-close" onclick="closeModal('gen-modal')">✕</button>
-  </div>
-  <div class="gen-length">
-    <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">Longitud</span>
-    <input type="range" id="gen-len" min="8" max="64" value="20" oninput="document.getElementById('gen-len-val').textContent=this.value;generatePw()">
-    <span id="gen-len-val">20</span>
-  </div>
-  <div class="gen-opts">
-    <div class="gen-opt on" id="go-upper" onclick="toggleOpt(this,'upper')">A–Z Mayúsculas</div>
-    <div class="gen-opt on" id="go-lower" onclick="toggleOpt(this,'lower')">a–z Minúsculas</div>
-    <div class="gen-opt on" id="go-nums"  onclick="toggleOpt(this,'nums')">0–9 Números</div>
-    <div class="gen-opt on" id="go-syms"  onclick="toggleOpt(this,'syms')">!@# Símbolos</div>
-    <div class="gen-opt"    id="go-amb"   onclick="toggleOpt(this,'noamb')">Sin ambiguos (0,O,l,1)</div>
-  </div>
-  <div class="gen-result" id="gen-result" onclick="copyGenPw()">Tocá para copiar</div>
-  <button class="btn-save" onclick="generatePw()">🔄 Regenerar</button>
-</div>
-</div>
-
-<!-- EXPORT VAULT MODAL -->
-<div class="modal-overlay" id="export-modal">
-<div class="modal">
-  <div class="modal-handle"></div>
-  <div class="modal-header">
-    <div class="modal-title">Exportar bóveda</div>
-    <button class="modal-close" onclick="closeModal('export-modal')">✕</button>
-  </div>
-  <div class="info-box">Archivo <code>.vault</code> encriptado con <code>AES-256-GCM</code>. Solo abre con tu contraseña maestra.</div>
-  <div class="f">
-    <label>Confirmar contraseña maestra</label>
-    <div class="pw-wrap">
-      <input type="password" class="base-input" id="exp-pw" placeholder="Contraseña maestra" style="font-size:13px">
-      <button class="eye-btn" onclick="toggleEye('exp-pw',this)">👁</button>
+    <div class="md-err-chip" id="exp-err"><span id="exp-err-msg"></span></div>
+    <div class="md-sheet-footer">
+      <button class="md-btn-cancel" onclick="closeModal('export-modal')">Cancelar</button>
+      <button class="md-btn-save" onclick="exportVault()">⬇ Descargar .vault</button>
     </div>
   </div>
-  <div class="err-box" id="exp-err"></div>
-  <div class="modal-footer">
-    <button class="btn-cancel" onclick="closeModal('export-modal')">Cancelar</button>
-    <button class="btn-save" onclick="exportVault()">⬇ Descargar .vault</button>
-  </div>
-</div>
 </div>
 
-<!-- CHANGE PASSWORD MODAL -->
-<div class="modal-overlay" id="changepw-modal">
-<div class="modal">
-  <div class="modal-handle"></div>
-  <div class="modal-header">
-    <div class="modal-title">Cambiar contraseña maestra</div>
-    <button class="modal-close" onclick="closeModal('changepw-modal')">✕</button>
+<!-- Change Password Modal -->
+<div class="md-overlay" id="changepw-modal">
+  <div class="md-sheet">
+    <div class="md-sheet-handle"></div>
+    <div class="md-sheet-header">
+      <div class="md-sheet-title">Cambiar contraseña maestra</div>
+      <button class="md-sheet-close" onclick="closeModal('changepw-modal')">✕</button>
+    </div>
+    <div class="mf"><label>Contraseña actual</label><div class="pw-field-wrap"><input type="password" id="cp-cur" placeholder="Actual"><div class="pw-field-actions"><button class="mini-btn" onclick="toggleEye('cp-cur',this)">👁</button></div></div></div>
+    <div class="mf"><label>Nueva contraseña</label><div class="pw-field-wrap"><input type="password" id="cp-new" placeholder="Nueva"><div class="pw-field-actions"><button class="mini-btn" onclick="toggleEye('cp-new',this)">👁</button></div></div></div>
+    <div class="mf"><label>Repetir nueva</label><div class="pw-field-wrap"><input type="password" id="cp-new2" placeholder="Repetir"><div class="pw-field-actions"><button class="mini-btn" onclick="toggleEye('cp-new2',this)">👁</button></div></div></div>
+    <div class="md-err-chip" id="cp-err"><span id="cp-err-msg"></span></div>
+    <div class="md-sheet-footer">
+      <button class="md-btn-cancel" onclick="closeModal('changepw-modal')">Cancelar</button>
+      <button class="md-btn-save" onclick="changePassword()">Cambiar</button>
+    </div>
   </div>
-  <div class="f"><label>Contraseña actual</label><div class="pw-wrap"><input type="password" class="base-input" id="cp-cur" placeholder="Actual" style="font-size:13px"><button class="eye-btn" onclick="toggleEye('cp-cur',this)">👁</button></div></div>
-  <div class="f"><label>Nueva contraseña</label><div class="pw-wrap"><input type="password" class="base-input" id="cp-new" placeholder="Nueva" style="font-size:13px"><button class="eye-btn" onclick="toggleEye('cp-new',this)">👁</button></div></div>
-  <div class="f"><label>Repetir nueva</label><div class="pw-wrap"><input type="password" class="base-input" id="cp-new2" placeholder="Repetir" style="font-size:13px"><button class="eye-btn" onclick="toggleEye('cp-new2',this)">👁</button></div></div>
-  <div class="err-box" id="cp-err"></div>
-  <div class="modal-footer">
-    <button class="btn-cancel" onclick="closeModal('changepw-modal')">Cancelar</button>
-    <button class="btn-save" onclick="changePassword()">Cambiar</button>
-  </div>
-</div>
-</div>
-
-<!-- CATEGORIES MODAL -->
-<div class="modal-overlay" id="cat-modal">
-<div class="modal">
-  <div class="modal-handle"></div>
-  <div class="modal-header">
-    <div class="modal-title">Categorías</div>
-    <button class="modal-close" onclick="closeModal('cat-modal')">✕</button>
-  </div>
-  <div class="cat-list-manage" id="cat-list-manage"></div>
-  <div class="f-row">
-    <div class="f" style="flex:0 0 60px"><label>Ícono</label><input type="text" id="nc-icon" placeholder="📁" maxlength="4" style="text-align:center;font-size:18px;padding:8px"></div>
-    <div class="f"><label>Nombre de la categoría</label><input type="text" id="nc-name" placeholder="Nueva categoría..."></div>
-  </div>
-  <button class="btn-save" onclick="addCategory()">＋ Agregar categoría</button>
-</div>
 </div>
 
-<div class="toast" id="toast"></div>
+<!-- Categories Modal -->
+<div class="md-overlay" id="cat-modal">
+  <div class="md-sheet">
+    <div class="md-sheet-handle"></div>
+    <div class="md-sheet-header">
+      <div class="md-sheet-title">Categorías</div>
+      <button class="md-sheet-close" onclick="closeModal('cat-modal')">✕</button>
+    </div>
+    <div class="cat-list-manage" id="cat-list-manage"></div>
+    <div class="mf-row">
+      <div class="mf" style="flex:0 0 60px"><label>Ícono</label><input type="text" id="nc-icon" placeholder="📁" maxlength="4" style="text-align:center;font-size:18px;padding:8px"></div>
+      <div class="mf"><label>Nombre de la categoría</label><input type="text" id="nc-name" placeholder="Nueva categoría..."></div>
+    </div>
+    <button class="md-btn-save" onclick="addCategory()">＋ Agregar categoría</button>
+  </div>
+</div>
+
+<div class="md-snackbar" id="toast"></div>
 
 <script>
 // ═══════════════════════════════════════════
@@ -965,1004 +1336,661 @@ async function decrypt(b64, pw) {
 // ═══════════════════════════════════════════
 // STATE
 // ═══════════════════════════════════════════
-const SK = 'vaultkey_v2';
-const CFG_K = 'vaultkey_cfg';
-const ATT_K = 'vaultkey_att';
-
-let masterPw = '';
-let entries  = [];
-let editId   = null;
-let activeCat = null;
-let genOpts  = { upper:true, lower:true, nums:true, syms:true, noamb:false };
-
-let cfg = {
-  bio: false,
-  autolock: false, autoLockMin: 2,
-  lockOnHide: false,
-  selfDestruct: false, maxAttempts: 5,
-  clearClip: false, clipSec: 30,
-  autobackup: false, dailybackup: false, maxBackups: 5,
-  theme: '', light: false,
-  lastBackup: 0
+const SK='vaultkey_v2', CFG_K='vaultkey_cfg', ATT_K='vaultkey_att';
+let masterPw='', entries=[], editId=null, activeCat=null;
+let genOpts={upper:true,lower:true,nums:true,syms:true,noamb:false};
+let cfg={
+  bio:false, autolock:false, autoLockMin:2, lockOnHide:false,
+  selfDestruct:false, maxAttempts:5, clearClip:false, clipSec:30,
+  autobackup:false, dailybackup:false, maxBackups:5, theme:'', light:false, lastBackup:0
 };
-
-let defaultCats = [
-  { id:'web',   emoji:'🌐', name:'Web' },
-  { id:'email', emoji:'📧', name:'Email' },
-  { id:'app',   emoji:'📱', name:'Apps' },
-  { id:'banco', emoji:'🏦', name:'Banco' },
-  { id:'otro',  emoji:'📁', name:'Otro' }
+let defaultCats=[
+  {id:'web',emoji:'🌐',name:'Web'},
+  {id:'email',emoji:'📧',name:'Email'},
+  {id:'app',emoji:'📱',name:'Apps'},
+  {id:'banco',emoji:'🏦',name:'Banco'},
+  {id:'otro',emoji:'📁',name:'Otro'}
 ];
-let categories = [];
+let categories=[];
 
-// ═══════════════════════════════════════════
-// CONFIG
-// ═══════════════════════════════════════════
-function loadCfg() {
-  try {
-    const s = localStorage.getItem(CFG_K);
-    if (s) cfg = { ...cfg, ...JSON.parse(s) };
-    const cs = localStorage.getItem('vaultkey_cats');
-    categories = cs ? JSON.parse(cs) : [...defaultCats];
-  } catch(e) { categories = [...defaultCats]; }
-  applyCfgUI();
+// ─── CONFIG ───
+function loadCfg(){
+  try{
+    const s=localStorage.getItem(CFG_K);
+    if(s) cfg={...cfg,...JSON.parse(s)};
+  }catch(e){}
+  document.getElementById('cfg-bio').checked=cfg.bio;
+  document.getElementById('cfg-autolock').checked=cfg.autolock;
+  document.getElementById('cfg-lockOnHide').checked=cfg.lockOnHide;
+  document.getElementById('cfg-selfDestruct').checked=cfg.selfDestruct;
+  document.getElementById('cfg-clearClip').checked=cfg.clearClip;
+  document.getElementById('cfg-autobackup').checked=cfg.autobackup;
+  document.getElementById('cfg-dailybackup').checked=cfg.dailybackup;
+  document.getElementById('cfg-light').checked=cfg.light;
+  document.getElementById('val-autoLockMin').textContent=cfg.autoLockMin;
+  document.getElementById('val-maxAttempts').textContent=cfg.maxAttempts;
+  document.getElementById('val-clipSec').textContent=cfg.clipSec;
+  document.getElementById('val-maxBackups').textContent=cfg.maxBackups;
+  if(cfg.light) document.body.setAttribute('data-light','');
+  if(cfg.theme){
+    document.body.setAttribute('data-theme',cfg.theme);
+    document.querySelectorAll('.swatch').forEach(s=>{
+      s.classList.toggle('active',s.dataset.theme===cfg.theme);
+    });
+  }
 }
-
-function saveCfg() {
-  cfg.autolock    = document.getElementById('cfg-autolock').checked;
-  cfg.autoLockMin = parseInt(document.getElementById('val-autoLockMin').textContent)||2;
-  cfg.lockOnHide  = document.getElementById('cfg-lockOnHide').checked;
-  cfg.selfDestruct= document.getElementById('cfg-selfDestruct').checked;
-  cfg.maxAttempts = parseInt(document.getElementById('val-maxAttempts').textContent)||5;
-  cfg.clearClip   = document.getElementById('cfg-clearClip').checked;
-  cfg.clipSec     = parseInt(document.getElementById('val-clipSec').textContent)||30;
-  cfg.autobackup  = document.getElementById('cfg-autobackup').checked;
-  cfg.dailybackup = document.getElementById('cfg-dailybackup').checked;
-  cfg.maxBackups  = parseInt(document.getElementById('val-maxBackups').textContent)||5;
-  localStorage.setItem(CFG_K, JSON.stringify(cfg));
-  setupAutoLock();
+function saveCfg(){
+  cfg.autolock=document.getElementById('cfg-autolock').checked;
+  cfg.lockOnHide=document.getElementById('cfg-lockOnHide').checked;
+  cfg.selfDestruct=document.getElementById('cfg-selfDestruct').checked;
+  cfg.clearClip=document.getElementById('cfg-clearClip').checked;
+  cfg.autobackup=document.getElementById('cfg-autobackup').checked;
+  cfg.dailybackup=document.getElementById('cfg-dailybackup').checked;
+  localStorage.setItem(CFG_K,JSON.stringify(cfg));
 }
-
-function applyCfgUI() {
-  document.getElementById('cfg-autolock').checked   = cfg.autolock;
-  document.getElementById('cfg-lockOnHide').checked = cfg.lockOnHide;
-  document.getElementById('cfg-selfDestruct').checked = cfg.selfDestruct;
-  document.getElementById('cfg-clearClip').checked  = cfg.clearClip;
-  document.getElementById('cfg-autobackup').checked = cfg.autobackup;
-  document.getElementById('cfg-dailybackup').checked= cfg.dailybackup;
-  document.getElementById('cfg-bio').checked        = cfg.bio;
-  document.getElementById('cfg-light').checked      = cfg.light;
-  document.getElementById('val-autoLockMin').textContent = cfg.autoLockMin;
-  document.getElementById('val-maxAttempts').textContent = cfg.maxAttempts;
-  document.getElementById('val-clipSec').textContent     = cfg.clipSec;
-  document.getElementById('val-maxBackups').textContent  = cfg.maxBackups;
-  if (cfg.theme) document.body.setAttribute('data-theme', cfg.theme);
-  if (cfg.light) document.body.setAttribute('data-light','');
-  document.querySelectorAll('.swatch').forEach(s => {
-    s.classList.toggle('active', s.dataset.theme === cfg.theme);
-  });
-}
-
-function stepCfg(key, delta, min=1, max=999) {
-  let cur = parseInt(document.getElementById('val-'+key).textContent)||min;
-  cur = Math.max(min, Math.min(max, cur + delta));
-  document.getElementById('val-'+key).textContent = cur;
+function stepCfg(k,d,min=1,max=99){
+  cfg[k]=Math.max(min,Math.min(max,cfg[k]+d));
+  document.getElementById('val-'+k).textContent=cfg[k];
   saveCfg();
 }
 
-// ═══════════════════════════════════════════
-// FAILED ATTEMPTS
-// ═══════════════════════════════════════════
-function getAttempts() { return parseInt(localStorage.getItem(ATT_K)||'0'); }
-function setAttempts(n) { localStorage.setItem(ATT_K, n); }
-function resetAttempts() { localStorage.removeItem(ATT_K); }
-
-function renderAttemptsDots() {
-  if (!cfg.selfDestruct) return;
-  const cur = getAttempts();
-  const max = cfg.maxAttempts;
-  const bar = document.getElementById('attempts-bar');
-  bar.style.display = 'flex';
-  bar.innerHTML = Array.from({length:max}, (_,i) =>
-    `<div class="attempt-dot${i < cur ? ' used' : ''}"></div>`
-  ).join('');
+// ─── THEME ───
+function setTheme(t,el){
+  cfg.theme=t;
+  document.body.setAttribute('data-theme',t||'');
+  if(!t) document.body.removeAttribute('data-theme');
+  document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  saveCfg();
+}
+function toggleLight(){
+  cfg.light=document.getElementById('cfg-light').checked;
+  if(cfg.light) document.body.setAttribute('data-light','');
+  else document.body.removeAttribute('data-light');
+  saveCfg();
 }
 
-// ═══════════════════════════════════════════
-// BIOMETRIC
-// ═══════════════════════════════════════════
-// Approach: use WebAuthn to verify user presence, then decrypt vault using
-// a master-pw copy encrypted with a device-bound key (stored in localStorage).
-// The bio credential only proves "user is present" — the actual decryption
-// key is the master password, stored encrypted via a random device key.
-
-const BIO_CRED_KEY  = 'vaultkey_bio_credid';
-const BIO_ENC_KEY   = 'vaultkey_bio_encpw';   // encrypted master pw
-const BIO_DEV_KEY   = 'vaultkey_bio_devkey';   // random AES key (base64)
-
-async function checkBioAvailable() {
-  try {
-    if (!window.PublicKeyCredential) return false;
-    return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-  } catch(e) { return false; }
+// ─── VAULT STORAGE ───
+async function saveVault(){
+  const data={entries,categories};
+  const enc=await encrypt(data,masterPw);
+  localStorage.setItem(SK,enc);
 }
 
-// Encrypt master password with a random device key, store both
-async function storeBioSecrets(masterPassword) {
-  // Generate random AES key
-  const devKey = await crypto.subtle.generateKey({name:'AES-GCM',length:256}, true, ['encrypt','decrypt']);
-  const rawKey = await crypto.subtle.exportKey('raw', devKey);
-  localStorage.setItem(BIO_DEV_KEY, btoa(String.fromCharCode(...new Uint8Array(rawKey))));
+// ─── LOCK / UNLOCK ───
+let failedAttempts=0;
 
-  // Encrypt master password with device key
-  const iv  = crypto.getRandomValues(new Uint8Array(12));
-  const enc = await crypto.subtle.encrypt({name:'AES-GCM',iv}, devKey, new TextEncoder().encode(masterPassword));
-  const combined = new Uint8Array(12 + enc.byteLength);
-  combined.set(iv,0); combined.set(new Uint8Array(enc),12);
-  localStorage.setItem(BIO_ENC_KEY, btoa(String.fromCharCode(...combined)));
+function showLockErr(msg){
+  const el=document.getElementById('lock-err');
+  document.getElementById('lock-err-msg').textContent=msg;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3500);
 }
 
-// Recover master password using stored device key
-async function recoverBioSecrets() {
-  const rawB64 = localStorage.getItem(BIO_DEV_KEY);
-  const encB64 = localStorage.getItem(BIO_ENC_KEY);
-  if (!rawB64 || !encB64) return null;
-  const rawKey = Uint8Array.from(atob(rawB64), c=>c.charCodeAt(0));
-  const devKey = await crypto.subtle.importKey('raw', rawKey, {name:'AES-GCM'}, false, ['decrypt']);
-  const combined = Uint8Array.from(atob(encB64), c=>c.charCodeAt(0));
-  const iv = combined.slice(0,12);
-  const ct = combined.slice(12);
-  const pt = await crypto.subtle.decrypt({name:'AES-GCM',iv}, devKey, ct);
-  return new TextDecoder().decode(pt);
-}
-
-async function toggleBio() {
-  cfg.bio = document.getElementById('cfg-bio').checked;
-  if (cfg.bio) {
-    const ok = await checkBioAvailable();
-    if (!ok) {
-      toast('❌ Biometría no disponible en este dispositivo');
-      cfg.bio = false;
-      document.getElementById('cfg-bio').checked = false;
-      localStorage.setItem(CFG_K, JSON.stringify(cfg));
+async function unlock(){
+  const pw=document.getElementById('master-pw').value;
+  if(!pw){ showLockErr('Ingresá tu contraseña'); return; }
+  const stored=localStorage.getItem(SK);
+  if(!stored){
+    // first time — create vault
+    masterPw=pw;
+    entries=[]; categories=[...defaultCats];
+    await saveVault();
+    bootApp(); return;
+  }
+  try{
+    const data=await decrypt(stored,pw);
+    masterPw=pw;
+    entries=data.entries||[];
+    categories=data.categories||[...defaultCats];
+    failedAttempts=0; localStorage.removeItem(ATT_K);
+    bootApp();
+  } catch(e){
+    failedAttempts++;
+    localStorage.setItem(ATT_K,failedAttempts);
+    if(cfg.selfDestruct && failedAttempts>=cfg.maxAttempts){
+      localStorage.removeItem(SK);
+      showLockErr('Bóveda destruida por exceso de intentos');
+      updateAttemptsBar();
       return;
     }
-    // Register a new WebAuthn credential
-    toast('🫆 Registrando huella... seguí las instrucciones del dispositivo');
-    try {
-      const userId = crypto.getRandomValues(new Uint8Array(16));
-      const cred = await navigator.credentials.create({
-        publicKey: {
-          challenge: crypto.getRandomValues(new Uint8Array(32)),
-          rp: { name: 'VaultKey' },
-          user: { id: userId, name: 'vaultkey-user', displayName: 'VaultKey User' },
-          pubKeyCredParams: [
-            { type: 'public-key', alg: -7  },   // ES256
-            { type: 'public-key', alg: -257 }    // RS256
-          ],
-          authenticatorSelection: {
-            authenticatorAttachment: 'platform',
-            userVerification: 'required',
-            residentKey: 'preferred'
-          },
-          timeout: 60000
-        }
-      });
-      // Store credential id and encrypt master pw
-      localStorage.setItem(BIO_CRED_KEY, btoa(String.fromCharCode(...new Uint8Array(cred.rawId))));
-      await storeBioSecrets(masterPw);
-      toast('✅ Huella registrada correctamente');
-    } catch(e) {
-      cfg.bio = false;
-      document.getElementById('cfg-bio').checked = false;
-      if (e.name === 'NotAllowedError') toast('❌ Registro cancelado por el usuario');
-      else if (e.name === 'InvalidStateError') toast('❌ Ya existe una credencial. Desactivá y volvé a activar.');
-      else toast('❌ Error al registrar huella: ' + e.message);
+    showLockErr(`Contraseña incorrecta (intento ${failedAttempts})`);
+    updateAttemptsBar();
+  }
+}
+
+function updateAttemptsBar(){
+  if(!cfg.selfDestruct) return;
+  const bar=document.getElementById('attempts-bar');
+  bar.style.display='flex'; bar.innerHTML='';
+  for(let i=0;i<cfg.maxAttempts;i++){
+    const d=document.createElement('div');
+    d.className='attempt-dot'+(i<failedAttempts?' used':'');
+    bar.appendChild(d);
+  }
+}
+
+document.getElementById('master-pw').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});
+
+// ─── BIOMETRIC ───
+async function unlockBio(){
+  try{
+    const cred=JSON.parse(localStorage.getItem('vk_bio_cred')||'null');
+    if(!cred){toast('Registrá la huella primero en Ajustes');return;}
+    const challenge=crypto.getRandomValues(new Uint8Array(32));
+    await navigator.credentials.get({publicKey:{
+      challenge, allowCredentials:[{type:'public-key',id:Uint8Array.from(atob(cred.id),c=>c.charCodeAt(0))}],
+      userVerification:'required', timeout:30000
+    }});
+    const encPw=localStorage.getItem('vk_bio_pw');
+    if(!encPw){toast('Error: contraseña biométrica no encontrada');return;}
+    document.getElementById('master-pw').value=atob(encPw);
+    unlock();
+  }catch(e){toast('Biometría cancelada o no disponible');}
+}
+
+async function toggleBio(){
+  const on=document.getElementById('cfg-bio').checked;
+  cfg.bio=on;
+  if(on){
+    try{
+      const challenge=crypto.getRandomValues(new Uint8Array(32));
+      const cred=await navigator.credentials.create({publicKey:{
+        challenge, rp:{name:'VaultKey',id:location.hostname||'localhost'},
+        user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'user',displayName:'VaultKey User'},
+        pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+        authenticatorSelection:{userVerification:'required',authenticatorAttachment:'platform'},
+        timeout:30000
+      }});
+      localStorage.setItem('vk_bio_cred',JSON.stringify({id:btoa(String.fromCharCode(...new Uint8Array(cred.rawId)))}));
+      localStorage.setItem('vk_bio_pw',btoa(masterPw));
+      toast('✅ Huella registrada');
+    }catch(e){
+      cfg.bio=false;
+      document.getElementById('cfg-bio').checked=false;
+      toast('No se pudo registrar la huella');
     }
   } else {
-    // Disable bio — remove all stored secrets
-    [BIO_CRED_KEY, BIO_ENC_KEY, BIO_DEV_KEY].forEach(k => localStorage.removeItem(k));
-    toast('Biometría desactivada');
+    localStorage.removeItem('vk_bio_cred');
+    localStorage.removeItem('vk_bio_pw');
+    toast('Huella desactivada');
   }
-  localStorage.setItem(CFG_K, JSON.stringify(cfg));
-  setupBioBtn();
+  saveCfg();
 }
 
-async function unlockBio() {
-  const credIdB64 = localStorage.getItem(BIO_CRED_KEY);
-  if (!credIdB64) {
-    toast('❌ No hay huella registrada. Activala primero en Ajustes → Seguridad');
-    return;
-  }
-  const credId = Uint8Array.from(atob(credIdB64), c=>c.charCodeAt(0));
-  try {
-    const assertion = await navigator.credentials.get({
-      publicKey: {
-        challenge: crypto.getRandomValues(new Uint8Array(32)),
-        allowCredentials: [{ type:'public-key', id: credId, transports:['internal'] }],
-        userVerification: 'required',
-        timeout: 60000
-      }
-    });
-    if (!assertion) { toast('❌ Verificación fallida'); return; }
+function lockVault(){
+  if(cfg.autobackup) exportAutoBackup();
+  masterPw=''; entries=[];
+  document.getElementById('app').style.display='none';
+  document.getElementById('lock-screen').style.display='flex';
+  document.getElementById('master-pw').value='';
+  stopAutolock();
+}
 
-    // Recover master pw and unlock
-    const recoveredPw = await recoverBioSecrets();
-    if (!recoveredPw) { toast('❌ No se pudo recuperar la clave. Ingresá contraseña manualmente.'); return; }
+// ─── BOOT ───
+function bootApp(){
+  document.getElementById('lock-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  failedAttempts=parseInt(localStorage.getItem(ATT_K)||'0');
+  renderChips(); renderList(); renderStats(); updateBadge();
+  startAutolock();
+  checkDailyBackup();
+  if(cfg.bio && localStorage.getItem('vk_bio_cred'))
+    document.getElementById('bio-btn-wrap').style.display='block';
+}
 
-    const stored = localStorage.getItem(SK);
-    if (!stored) { toast('❌ No hay bóveda guardada'); return; }
+// ─── PAGES ───
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.md-nav-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.getElementById('tab-'+p).classList.add('active');
+  if(p==='stats') renderStats();
+}
 
-    try {
-      const data = await decrypt(stored, recoveredPw);
-      entries = data.entries || [];
-      categories = data.categories || categories;
-      masterPw = recoveredPw;
-      resetAttempts();
-      showApp();
-      checkDailyBackup();
-    } catch(e) {
-      toast('❌ Error al desencriptar. La contraseña maestra puede haber cambiado.');
+// ─── ENTRIES ───
+function openEntryModal(id){
+  editId=id;
+  document.getElementById('entry-modal-title').textContent=id?'Editar entrada':'Nueva entrada';
+  const cats=categories;
+  const sel=document.getElementById('f-cat');
+  sel.innerHTML=cats.map(c=>`<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
+  if(id){
+    const e=entries.find(x=>x.id===id);
+    if(e){
+      document.getElementById('f-name').value=e.name||'';
+      document.getElementById('f-icon').value=e.icon||'';
+      document.getElementById('f-user').value=e.user||'';
+      document.getElementById('f-pw').value=e.pw||'';
+      document.getElementById('f-url').value=e.url||'';
+      document.getElementById('f-notes').value=e.notes||'';
+      sel.value=e.cat||cats[0]?.id||'';
     }
-  } catch(e) {
-    if (e.name === 'NotAllowedError') toast('❌ Verificación cancelada');
-    else toast('❌ Error biométrico: ' + e.message);
-  }
-}
-
-async function setupBioBtn() {
-  const available = await checkBioAvailable();
-  const hasCredential = !!localStorage.getItem(BIO_CRED_KEY);
-  const show = available && cfg.bio && hasCredential;
-  document.getElementById('bio-btn-wrap').style.display = show ? 'block' : 'none';
-}
-
-// ═══════════════════════════════════════════
-// UNLOCK / LOCK
-// ═══════════════════════════════════════════
-async function unlock() {
-  const pw = document.getElementById('master-pw').value.trim();
-  if (!pw) return;
-
-  const stored = localStorage.getItem(SK);
-  if (!stored) {
-    // First time
-    masterPw = pw;
-    entries = [];
-    await saveStorage();
-    resetAttempts();
-    showApp();
-    checkDailyBackup();
-    return;
-  }
-
-  try {
-    const data = await decrypt(stored, pw);
-    entries = data.entries || [];
-    categories = data.categories || categories;
-    masterPw = pw;
-    resetAttempts();
-    showApp();
-    checkDailyBackup();
-  } catch(e) {
-    const cur = getAttempts() + 1;
-    setAttempts(cur);
-    renderAttemptsDots();
-
-    if (cfg.selfDestruct && cur >= cfg.maxAttempts) {
-      localStorage.removeItem(SK);
-      localStorage.removeItem(ATT_K);
-      showErr('lock-err', `💣 Bóveda destruida tras ${cfg.maxAttempts} intentos fallidos`);
-    } else {
-      const rem = cfg.selfDestruct ? ` (${cfg.maxAttempts - cur} restantes)` : '';
-      showErr('lock-err', `Contraseña incorrecta${rem}`);
-    }
-  }
-}
-
-function showApp() {
-  document.getElementById('lock-screen').style.display = 'none';
-  const app = document.getElementById('app');
-  app.style.display = 'flex';
-  renderList();
-  renderChips();
-  renderStats();
-  setupAutoLock();
-  checkInstallBanner();
-}
-
-function lockVault() {
-  if (cfg.autobackup) doAutoBackup();
-  masterPw = ''; entries = [];
-  document.getElementById('lock-screen').style.display = 'flex';
-  document.getElementById('app').style.display = 'none';
-  document.getElementById('master-pw').value = '';
-  clearAutoLock();
-  setupBioBtn();
-  renderAttemptsDots();
-}
-
-async function saveStorage() {
-  const enc = await encrypt({ entries, categories }, masterPw);
-  localStorage.setItem(SK, enc);
-}
-
-// ═══════════════════════════════════════════
-// AUTO LOCK
-// ═══════════════════════════════════════════
-let alTimer = null, alCountdown = null;
-
-function setupAutoLock() {
-  clearAutoLock();
-  if (!cfg.autolock || !masterPw) return;
-  resetAlTimer();
-  ['touchstart','click','keydown'].forEach(ev =>
-    document.addEventListener(ev, resetAlTimer, { passive:true })
-  );
-}
-
-function clearAutoLock() {
-  clearTimeout(alTimer); clearInterval(alCountdown);
-  document.getElementById('autolock-indicator').classList.remove('show');
-  ['touchstart','click','keydown'].forEach(ev =>
-    document.removeEventListener(ev, resetAlTimer)
-  );
-}
-
-function resetAlTimer() {
-  clearTimeout(alTimer); clearInterval(alCountdown);
-  document.getElementById('autolock-indicator').classList.remove('show');
-  const ms = cfg.autoLockMin * 60 * 1000;
-  // Show warning 30s before
-  const warnAt = ms - 30000;
-  if (warnAt > 0) {
-    alTimer = setTimeout(() => {
-      let rem = 30;
-      document.getElementById('al-countdown').textContent = rem;
-      document.getElementById('autolock-indicator').classList.add('show');
-      alCountdown = setInterval(() => {
-        rem--;
-        document.getElementById('al-countdown').textContent = rem;
-        if (rem <= 0) { clearInterval(alCountdown); lockVault(); }
-      }, 1000);
-    }, warnAt);
   } else {
-    alTimer = setTimeout(lockVault, ms);
+    document.getElementById('f-name').value='';
+    document.getElementById('f-icon').value='';
+    document.getElementById('f-user').value='';
+    document.getElementById('f-pw').value='';
+    document.getElementById('f-url').value='';
+    document.getElementById('f-notes').value='';
   }
+  updateStrength();
+  document.getElementById('entry-modal').classList.add('show');
 }
 
-// Lock on screen hide
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && cfg.lockOnHide && masterPw) lockVault();
-});
-
-// ═══════════════════════════════════════════
-// CLIPBOARD
-// ═══════════════════════════════════════════
-let clipTimer = null, clipInterval = null;
-
-function copyToClip(text, label='') {
-  navigator.clipboard.writeText(text).then(() => {
-    toast(`📋 ${label || 'Copiado'}`);
-    if (cfg.clearClip) {
-      clearTimeout(clipTimer); clearInterval(clipInterval);
-      let rem = cfg.clipSec;
-      document.getElementById('clip-countdown').textContent = rem;
-      document.getElementById('clip-timer').classList.add('show');
-      clipInterval = setInterval(() => {
-        rem--;
-        document.getElementById('clip-countdown').textContent = rem;
-        if (rem <= 0) {
-          clearInterval(clipInterval);
-          navigator.clipboard.writeText('').catch(()=>{});
-          document.getElementById('clip-timer').classList.remove('show');
-          toast('🧹 Portapapeles limpiado');
-        }
-      }, 1000);
-    }
-  }).catch(() => toast('❌ No se pudo copiar'));
+async function saveEntry(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){toast('El nombre es obligatorio');return;}
+  const entry={
+    id: editId||crypto.randomUUID(),
+    name, icon:document.getElementById('f-icon').value.trim(),
+    cat:document.getElementById('f-cat').value,
+    user:document.getElementById('f-user').value.trim(),
+    pw:document.getElementById('f-pw').value,
+    url:document.getElementById('f-url').value.trim(),
+    notes:document.getElementById('f-notes').value.trim(),
+    ts:Date.now()
+  };
+  if(editId) entries=entries.map(e=>e.id===editId?entry:e);
+  else entries.unshift(entry);
+  await saveVault();
+  closeModal('entry-modal');
+  renderList(); updateBadge();
+  toast(editId?'✅ Entrada actualizada':'✅ Entrada guardada');
 }
 
-// ═══════════════════════════════════════════
-// CATEGORIES
-// ═══════════════════════════════════════════
-function catById(id) { return categories.find(c => c.id === id) || { emoji:'📁', name:id }; }
-
-function renderChips() {
-  const chips = document.getElementById('cat-chips');
-  chips.innerHTML = `<div class="chip ${!activeCat?'active':''}" onclick="filterCat(null,this)">🗂 Todas</div>` +
-    categories.map(c => `<div class="chip ${activeCat===c.id?'active':''}" onclick="filterCat('${c.id}',this)">${c.emoji} ${c.name}</div>`).join('');
-  // Populate category select in entry modal
-  const sel = document.getElementById('f-cat');
-  if (sel) sel.innerHTML = categories.map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
+async function deleteEntry(id){
+  if(!confirm('¿Eliminar esta entrada?')) return;
+  entries=entries.filter(e=>e.id!==id);
+  await saveVault();
+  renderList(); renderStats(); updateBadge();
+  toast('🗑 Entrada eliminada');
 }
 
-function filterCat(id, el) {
-  activeCat = id;
-  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-  el.classList.add('active');
-  renderList();
+function copyField(val,label){
+  navigator.clipboard.writeText(val).then(()=>{
+    toast(`📋 ${label} copiado`);
+    if(cfg.clearClip) startClipTimer();
+  }).catch(()=>toast('No se pudo copiar'));
 }
 
-function openCatModal() {
-  renderCatManage();
-  document.getElementById('cat-modal').classList.add('show');
-}
-
-function renderCatManage() {
-  const list = document.getElementById('cat-list-manage');
-  list.innerHTML = categories.map(c => `
-    <div class="cat-manage-item">
-      <span class="cat-manage-emoji" title="Cambiar emoji" onclick="changeCatEmoji('${c.id}')">${c.emoji}</span>
-      <span class="cat-manage-name">${esc(c.name)}</span>
-      <span class="cat-manage-count">${entries.filter(e=>e.cat===c.id).length} entradas</span>
-      ${!defaultCats.find(d=>d.id===c.id) ? `<button class="act-btn del" onclick="deleteCat('${c.id}')">🗑</button>` : ''}
-    </div>`).join('');
-}
-
-function addCategory() {
-  const emoji = document.getElementById('nc-icon').value.trim() || '📁';
-  const name  = document.getElementById('nc-name').value.trim();
-  if (!name) { toast('Ingresá un nombre para la categoría'); return; }
-  const id = 'cat_' + Date.now();
-  categories.push({ id, emoji, name });
-  saveCats();
-  renderCatManage(); renderChips(); renderList();
-  document.getElementById('nc-icon').value = '';
-  document.getElementById('nc-name').value = '';
-  toast('✅ Categoría creada');
-}
-
-async function deleteCat(id) {
-  const count = entries.filter(e=>e.cat===id).length;
-  if (count && !confirm(`Esta categoría tiene ${count} entradas. ¿Eliminar de todas formas? Las entradas pasarán a "Otro".`)) return;
-  entries.forEach(e => { if (e.cat===id) e.cat='otro'; });
-  categories = categories.filter(c=>c.id!==id);
-  saveCats(); await saveStorage();
-  renderCatManage(); renderChips(); renderList();
-  toast('Categoría eliminada');
-}
-
-function changeCatEmoji(id) {
-  const emoji = prompt('Nuevo emoji para la categoría:');
-  if (!emoji) return;
-  const cat = categories.find(c=>c.id===id);
-  if (cat) { cat.emoji = emoji.trim().slice(0,4); saveCats(); renderCatManage(); renderChips(); renderList(); }
-}
-
-function saveCats() {
-  localStorage.setItem('vaultkey_cats', JSON.stringify(categories));
-  saveStorage();
-}
-
-// ═══════════════════════════════════════════
-// RENDER LIST
-// ═══════════════════════════════════════════
-function renderList() {
-  const q = document.getElementById('search').value.toLowerCase();
-  const filtered = entries.filter(e =>
-    (!activeCat || e.cat === activeCat) &&
-    (!q || (e.name||'').toLowerCase().includes(q) || (e.user||'').toLowerCase().includes(q) || (e.url||'').toLowerCase().includes(q))
-  );
-  const list = document.getElementById('pw-list');
-  if (!filtered.length) {
-    list.innerHTML = `<div class="pw-empty"><div class="pw-empty-icon">🔑</div>${entries.length?'Sin resultados.':'No hay entradas.<br>Tocá <b>＋</b> para agregar una.'}</div>`;
+// ─── RENDER LIST ───
+function renderList(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const list=document.getElementById('pw-list');
+  let filtered=entries.filter(e=>{
+    if(activeCat && e.cat!==activeCat) return false;
+    return !q||e.name.toLowerCase().includes(q)||
+      (e.user||'').toLowerCase().includes(q)||
+      (e.url||'').toLowerCase().includes(q);
+  });
+  if(!filtered.length){
+    list.innerHTML=`<div class="md-empty-state">
+      <div class="empty-icon"><svg width="56" height="56" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg></div>
+      <div class="md-empty-title">${q||activeCat?'Sin resultados':'Tu bóveda está vacía'}</div>
+      <div class="md-empty-sub">${q||activeCat?'Probá con otro término o categoría':'Tocá + para agregar tu primera entrada'}</div>
+    </div>`;
     return;
   }
-  list.innerHTML = filtered.map(e => {
-    const cat = catById(e.cat);
+  list.innerHTML=filtered.map(e=>{
+    const cat=categories.find(c=>c.id===e.cat);
     return `<div class="pw-card">
-      <div class="pw-icon-wrap">${e.icon || cat.emoji}</div>
-      <div class="pw-info">
+      <div class="pw-avatar">${e.icon||cat?.emoji||'🔑'}</div>
+      <div class="pw-info" onclick="openEntryModal('${e.id}')">
         <div class="pw-name">${esc(e.name)}</div>
-        <div class="pw-user">${esc(e.user||'—')}</div>
+        <div class="pw-meta">
+          <div class="pw-user">${esc(e.user||e.url||'Sin usuario')}</div>
+          ${cat?`<div class="pw-cat-badge">${cat.emoji} ${esc(cat.name)}</div>`:''}
+        </div>
       </div>
       <div class="pw-actions">
-        <button class="act-btn" onclick="copyToClip('${esc(e.pw||'')}','Contraseña copiada')">📋</button>
-        <button class="act-btn" onclick="openEntryModal('${e.id}')">✏️</button>
-        <button class="act-btn del" onclick="deleteEntry('${e.id}')">🗑</button>
+        ${e.pw?`<button class="md-action-btn" onclick="copyField('${esc(e.pw)}','Contraseña')" title="Copiar contraseña">
+          <svg width="16" height="16" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+        </button>`:''}
+        <button class="md-action-btn danger" onclick="deleteEntry('${e.id}')" title="Eliminar">
+          <svg width="16" height="16" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+        </button>
       </div>
     </div>`;
   }).join('');
-  document.getElementById('entry-badge').textContent = entries.length + ' entradas';
 }
 
-// ═══════════════════════════════════════════
-// STATS
-// ═══════════════════════════════════════════
-function renderStats() {
-  document.getElementById('st-total').textContent  = entries.length;
-  const weak   = entries.filter(e => strengthScore(e.pw||'') < 2);
-  const strong = entries.filter(e => strengthScore(e.pw||'') >= 3);
-  const nopw   = entries.filter(e => !e.pw);
-  document.getElementById('st-weak').textContent   = weak.length;
-  document.getElementById('st-strong').textContent = strong.length;
-  document.getElementById('st-nopass').textContent = nopw.length;
-  const sl = document.getElementById('stats-list');
-  if (!weak.length && !nopw.length) {
-    sl.innerHTML = '<div class="pw-empty"><div class="pw-empty-icon">✅</div>¡Todas tus contraseñas son fuertes!</div>';
-    return;
-  }
-  const items = [...weak.filter(e=>e.pw), ...nopw];
-  sl.innerHTML = '<div style="font-size:10px;color:var(--muted);font-family:var(--mono);letter-spacing:1px;margin-bottom:8px">ATENCIÓN</div>' +
-    items.map(e => `<div class="pw-card" style="border-color:rgba(255,71,87,.3)">
-      <div class="pw-icon-wrap">${e.icon || catById(e.cat).emoji}</div>
-      <div class="pw-info"><div class="pw-name">${esc(e.name)}</div>
-        <div class="pw-user" style="color:var(--danger)">${!e.pw?'Sin contraseña':'Contraseña débil'}</div>
-      </div>
-      <button class="act-btn" onclick="openEntryModal('${e.id}');showPage('vault')">✏️</button>
-    </div>`).join('');
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+// ─── CHIPS ───
+function renderChips(){
+  const el=document.getElementById('cat-chips');
+  el.innerHTML=`<div class="md-filter-chip ${!activeCat?'active':''}" onclick="setCat(null)">
+    <span class="chip-icon">🔑</span> Todas
+  </div>`+categories.map(c=>`<div class="md-filter-chip ${activeCat===c.id?'active':''}" onclick="setCat('${c.id}')">
+    <span class="chip-icon">${c.emoji}</span> ${esc(c.name)}
+  </div>`).join('');
 }
+function setCat(id){ activeCat=id; renderChips(); renderList(); }
 
-// ═══════════════════════════════════════════
-// ENTRY CRUD
-// ═══════════════════════════════════════════
-function openEntryModal(id) {
-  editId = id;
-  renderChips(); // refresh category select
-  if (id) {
-    const e = entries.find(x=>x.id===id);
-    if (!e) return;
-    document.getElementById('entry-modal-title').textContent = 'Editar entrada';
-    document.getElementById('f-name').value  = e.name||'';
-    document.getElementById('f-icon').value  = e.icon||'';
-    document.getElementById('f-cat').value   = e.cat||'web';
-    document.getElementById('f-user').value  = e.user||'';
-    document.getElementById('f-pw').value    = e.pw||'';
-    document.getElementById('f-url').value   = e.url||'';
-    document.getElementById('f-notes').value = e.notes||'';
-    updateStrength();
-  } else {
-    document.getElementById('entry-modal-title').textContent = 'Nueva entrada';
-    ['f-name','f-icon','f-user','f-pw','f-url','f-notes'].forEach(i => document.getElementById(i).value='');
-    document.getElementById('f-cat').value = categories[0]?.id || 'web';
-    document.getElementById('strength-bar').className = 'strength-bar str-0';
-  }
-  document.getElementById('entry-modal').classList.add('show');
-  setTimeout(()=>document.getElementById('f-name').focus(), 320);
-}
-
-async function saveEntry() {
-  const name = document.getElementById('f-name').value.trim();
-  if (!name) { document.getElementById('f-name').focus(); return; }
-  const entry = {
-    id: editId || crypto.randomUUID(),
-    name, icon: document.getElementById('f-icon').value.trim(),
-    cat:  document.getElementById('f-cat').value,
-    user: document.getElementById('f-user').value.trim(),
-    pw:   document.getElementById('f-pw').value,
-    url:  document.getElementById('f-url').value.trim(),
-    notes:document.getElementById('f-notes').value.trim(),
-    updated: Date.now()
-  };
-  if (editId) entries[entries.findIndex(x=>x.id===editId)] = entry;
-  else entries.unshift(entry);
-  await saveStorage();
-  renderList(); renderStats();
-  closeModal('entry-modal');
-  toast(editId ? '✅ Entrada actualizada' : '✅ Entrada guardada');
-}
-
-async function deleteEntry(id) {
-  if (!confirm('¿Eliminar esta entrada?')) return;
-  entries = entries.filter(e=>e.id!==id);
-  await saveStorage();
-  renderList(); renderStats();
-  toast('🗑 Eliminada');
-}
-
-// ═══════════════════════════════════════════
-// EXPORT / IMPORT
-// ═══════════════════════════════════════════
-function openExportModal(fmt) {
-  document.getElementById('exp-pw').value='';
-  document.getElementById('exp-err').textContent='';
-  document.getElementById('exp-err').classList.remove('show');
-  document.getElementById('export-modal').classList.add('show');
-}
-
-async function exportVault() {
-  const pw = document.getElementById('exp-pw').value;
-  if (pw !== masterPw) {
-    showErr('exp-err','Contraseña incorrecta'); return;
-  }
-  const enc = await encrypt({ entries, categories, exported:Date.now() }, pw);
-  download(enc, `vaultkey-${dateStr()}.vault`, 'application/octet-stream');
-  closeModal('export-modal');
-  cfg.lastBackup = Date.now();
-  localStorage.setItem(CFG_K, JSON.stringify(cfg));
-  toast('✅ Backup .vault descargado');
-}
-
-function exportFormat(fmt) {
-  if (!entries.length) { toast('No hay entradas para exportar'); return; }
-  const rows = entries.map(e => ({
-    Nombre: e.name, Categoria: catById(e.cat).name,
-    Usuario: e.user, Contraseña: e.pw,
-    URL: e.url, Notas: e.notes,
-    Actualizado: e.updated ? new Date(e.updated).toLocaleDateString('es') : ''
-  }));
-
-  if (fmt === 'csv') {
-    const h = Object.keys(rows[0]).join(',');
-    const body = rows.map(r => Object.values(r).map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
-    download(h+'\n'+body, `vaultkey-${dateStr()}.csv`, 'text/csv');
-    toast('✅ CSV exportado');
-
-  } else if (fmt === 'xlsx') {
-    if (typeof XLSX === 'undefined') { toast('❌ Librería Excel no cargada'); return; }
-    const wb = XLSX.utils.book_new();
-    const ws = XLSX.utils.json_to_sheet(rows);
-    XLSX.utils.book_append_sheet(wb, ws, 'Contraseñas');
-    XLSX.writeFile(wb, `vaultkey-${dateStr()}.xlsx`);
-    toast('✅ Excel exportado');
-
-  } else if (fmt === 'pdf') {
-    if (typeof jspdf === 'undefined') { toast('❌ Librería PDF no cargada'); return; }
-    const { jsPDF } = jspdf;
-    const doc = new jsPDF({ orientation:'landscape' });
-    doc.setFontSize(16); doc.text('VaultKey — Exportación de contraseñas', 14, 16);
-    doc.setFontSize(9); doc.text(`Generado: ${new Date().toLocaleString('es')}`, 14, 23);
-    doc.autoTable({
-      startY: 28,
-      head: [['Nombre','Categoría','Usuario','Contraseña','URL','Notas']],
-      body: rows.map(r=>[r.Nombre,r.Categoria,r.Usuario,r.Contraseña,r.URL,r.Notas]),
-      styles:{ fontSize:8, cellPadding:2 },
-      headStyles:{ fillColor:[0,229,160], textColor:0 },
-      alternateRowStyles:{ fillColor:[240,240,250] }
-    });
-    doc.save(`vaultkey-${dateStr()}.pdf`);
-    toast('✅ PDF exportado');
-  }
-}
-
-async function handleImport(input, type) {
-  const file = input.files[0]; if (!file) return;
-  if (type === 'vault') {
-    const pw = prompt('Contraseña maestra del archivo:'); if (!pw) return;
-    await doImportVault(file, pw, false);
-  } else if (type === 'csv') {
-    await doImportCSV(file);
-  }
-  input.value='';
-}
-
-async function handleImportInit(input) {
-  const file = input.files[0]; if (!file) return;
-  if (file.name.endsWith('.vault')) {
-    const pw = document.getElementById('master-pw').value || prompt('Contraseña maestra del archivo:');
-    if (!pw) return;
-    await doImportVault(file, pw, true);
-  } else if (file.name.endsWith('.csv')) {
-    const pw = prompt('Creá una contraseña maestra para tu nueva bóveda:');
-    if (!pw) return;
-    masterPw = pw;
-    await doImportCSV(file);
-    await saveStorage();
-    showApp();
-  }
-  input.value='';
-}
-
-async function doImportVault(file, pw, isInit) {
-  try {
-    const data = await decrypt(await file.text(), pw);
-    if (isInit) masterPw = pw;
-    // Merge or replace
-    if (!isInit && entries.length && confirm('¿Combinar con entradas existentes? Cancelar para reemplazar.')) {
-      const ids = new Set(entries.map(e=>e.id));
-      (data.entries||[]).forEach(e=>{ if (!ids.has(e.id)) entries.push(e); });
-    } else {
-      entries = data.entries || [];
-    }
-    if (data.categories) categories = data.categories;
-    await saveStorage();
-    if (isInit) showApp(); else { renderList(); renderStats(); renderChips(); }
-    toast(`✅ Importadas ${entries.length} entradas`);
-  } catch(e) { alert('❌ Contraseña incorrecta o archivo dañado.'); }
-}
-
-async function doImportCSV(file) {
-  const text = await file.text();
-  const lines = text.split('\n').filter(Boolean);
-  if (lines.length < 2) { toast('CSV vacío o inválido'); return; }
-  const headers = parseCSVLine(lines[0]).map(h=>h.toLowerCase());
-  const nameIdx = headers.findIndex(h=>h.includes('nombre')||h.includes('name')||h.includes('title'));
-  const userIdx = headers.findIndex(h=>h.includes('usuario')||h.includes('user')||h.includes('login')||h.includes('email'));
-  const pwIdx   = headers.findIndex(h=>h.includes('contraseña')||h.includes('password')||h.includes('pass'));
-  const urlIdx  = headers.findIndex(h=>h.includes('url')||h.includes('sitio')||h.includes('site'));
-  let count=0;
-  lines.slice(1).forEach(line=>{
-    const cols = parseCSVLine(line);
-    if (!cols.length) return;
-    entries.unshift({
-      id: crypto.randomUUID(),
-      name: cols[nameIdx]||'Importada',
-      user: userIdx>=0?cols[userIdx]:'',
-      pw:   pwIdx>=0?cols[pwIdx]:'',
-      url:  urlIdx>=0?cols[urlIdx]:'',
-      cat: 'otro', icon:'', notes:'', updated:Date.now()
-    });
-    count++;
-  });
-  await saveStorage();
-  renderList(); renderStats();
-  toast(`✅ Importadas ${count} entradas desde CSV`);
-}
-
-function parseCSVLine(line) {
-  const res=[]; let cur='', inQ=false;
-  for (let i=0;i<line.length;i++){
-    const c=line[i];
-    if (c==='"'){ if (inQ&&line[i+1]==='"'){cur+='"';i++;} else inQ=!inQ; }
-    else if (c===','&&!inQ){ res.push(cur.trim()); cur=''; }
-    else cur+=c;
-  }
-  res.push(cur.trim()); return res;
-}
-
-// ═══════════════════════════════════════════
-// AUTO BACKUP
-// ═══════════════════════════════════════════
-async function doAutoBackup() {
-  if (!masterPw) return;
-  const enc = await encrypt({ entries, categories }, masterPw);
-  download(enc, `vaultkey-auto-${dateStr()}.vault`, 'application/octet-stream');
-}
-
-function checkDailyBackup() {
-  if (!cfg.dailybackup) return;
-  const last = cfg.lastBackup || 0;
-  const dayMs = 24*60*60*1000;
-  if (Date.now() - last > dayMs) {
-    setTimeout(() => { doAutoBackup(); cfg.lastBackup=Date.now(); localStorage.setItem(CFG_K,JSON.stringify(cfg)); toast('📅 Respaldo diario automático descargado'); }, 2000);
-  }
-}
-
-// ═══════════════════════════════════════════
-// GENERATOR
-// ═══════════════════════════════════════════
-function openGenModal() {
-  generatePw();
-  document.getElementById('gen-modal').classList.add('show');
-}
-
-function toggleOpt(el, key) {
-  genOpts[key] = !genOpts[key];
-  el.classList.toggle('on', genOpts[key]);
-  generatePw();
-}
-
-function generatePw() {
-  let chars = '';
-  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-  const lower = 'abcdefghjkmnpqrstuvwxyz';
-  const nums  = '23456789';
-  const syms  = '!@#$%^&*()_+-=[]{}|;:,.<>?';
-  const upperFull = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  const lowerFull = 'abcdefghijklmnopqrstuvwxyz';
-  const numsFull  = '0123456789';
-
-  if (genOpts.upper) chars += genOpts.noamb ? upper : upperFull;
-  if (genOpts.lower) chars += genOpts.noamb ? lower : lowerFull;
-  if (genOpts.nums)  chars += genOpts.noamb ? nums  : numsFull;
-  if (genOpts.syms)  chars += syms;
-  if (!chars) chars = lowerFull;
-
-  const len = parseInt(document.getElementById('gen-len').value)||20;
-  const arr = crypto.getRandomValues(new Uint32Array(len));
-  const pw  = Array.from(arr, n => chars[n % chars.length]).join('');
-  document.getElementById('gen-result').textContent = pw;
-}
-
-function copyGenPw() {
-  const pw = document.getElementById('gen-result').textContent;
-  copyToClip(pw, 'Contraseña generada copiada');
-}
-
-function quickGen() {
-  const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*';
-  const arr = crypto.getRandomValues(new Uint32Array(20));
-  const pw = Array.from(arr, n=>chars[n%chars.length]).join('');
-  document.getElementById('f-pw').value = pw;
-  updateStrength();
-  copyToClip(pw, 'Contraseña generada y copiada');
-}
-
-// ═══════════════════════════════════════════
-// THEME
-// ═══════════════════════════════════════════
-function setTheme(theme, el) {
-  document.body.setAttribute('data-theme', theme);
-  cfg.theme = theme;
-  document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
-  el.classList.add('active');
-  localStorage.setItem(CFG_K, JSON.stringify(cfg));
-}
-
-function toggleLight() {
-  cfg.light = document.getElementById('cfg-light').checked;
-  if (cfg.light) document.body.setAttribute('data-light','');
-  else document.body.removeAttribute('data-light');
-  localStorage.setItem(CFG_K, JSON.stringify(cfg));
-}
-
-// ═══════════════════════════════════════════
-// CHANGE PASSWORD
-// ═══════════════════════════════════════════
-function openChangePwModal() {
-  ['cp-cur','cp-new','cp-new2'].forEach(id => document.getElementById(id).value='');
-  document.getElementById('cp-err').classList.remove('show');
-  document.getElementById('changepw-modal').classList.add('show');
-}
-
-async function changePassword() {
-  const cur  = document.getElementById('cp-cur').value;
-  const nw   = document.getElementById('cp-new').value;
-  const nw2  = document.getElementById('cp-new2').value;
-  if (cur !== masterPw)  { showErr('cp-err','Contraseña actual incorrecta'); return; }
-  if (nw.length < 6)     { showErr('cp-err','Mínimo 6 caracteres'); return; }
-  if (nw !== nw2)        { showErr('cp-err','Las contraseñas no coinciden'); return; }
-  masterPw = nw;
-  await saveStorage();
-  // Update bio hash if enabled
-  if (cfg.bio) {
-    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(masterPw+'_bio'));
-    localStorage.setItem('vaultkey_biohash', btoa(String.fromCharCode(...new Uint8Array(hash))));
-  }
-  closeModal('changepw-modal');
-  toast('✅ Contraseña maestra actualizada');
-}
-
-// ═══════════════════════════════════════════
-// CLEAR VAULT
-// ═══════════════════════════════════════════
-async function clearVault() {
-  if (!confirm('¿Borrar TODA la bóveda? No se puede deshacer.')) return;
-  if (!confirm('¿Confirmás? Se perderán TODAS las entradas.')) return;
-  entries = [];
-  await saveStorage();
-  renderList(); renderStats();
-  toast('🗑 Bóveda vaciada');
-}
-
-// ═══════════════════════════════════════════
-// PWA
-// ═══════════════════════════════════════════
-let deferredPrompt = null;
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-}
-window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault(); deferredPrompt = e;
-  if (!localStorage.getItem('pwa_dismissed')) checkInstallBanner();
-});
-
-function checkInstallBanner() {
-  if (deferredPrompt && !localStorage.getItem('pwa_dismissed'))
-    document.getElementById('install-banner').classList.add('show');
-}
-async function installPWA() {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  const { outcome } = await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  document.getElementById('install-banner').classList.remove('show');
-  if (outcome==='accepted') toast('✅ VaultKey instalada en pantalla de inicio');
-}
-function dismissInstall() {
-  localStorage.setItem('pwa_dismissed','1');
-  document.getElementById('install-banner').classList.remove('show');
-}
-
-// ═══════════════════════════════════════════
-// UTILS
-// ═══════════════════════════════════════════
-function showPage(name) {
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
-  document.getElementById('page-'+name).classList.add('active');
-  document.getElementById('tab-'+name).classList.add('active');
-  if (name==='stats') renderStats();
-}
-
-function closeModal(id) { document.getElementById(id).classList.remove('show'); }
-
-function toggleEye(inputId, btn) {
-  const el = document.getElementById(inputId);
-  el.type = el.type==='password'?'text':'password';
-  btn.textContent = el.type==='password'?'👁':'🙈';
-}
-
-function toast(msg, dur=2500) {
-  const t=document.getElementById('toast');
-  t.textContent=msg; t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'), dur);
-}
-
-function showErr(id, msg) {
-  const el=document.getElementById(id);
-  el.textContent=msg; el.classList.add('show');
-  setTimeout(()=>el.classList.remove('show'),4000);
-}
-
-function strengthScore(pw) {
+// ─── STATS ───
+function pwStrength(pw){
+  if(!pw) return 0;
   let s=0;
-  if (pw.length>=8)s++; if (pw.length>=14)s++;
-  if (/[A-Z]/.test(pw)&&/[a-z]/.test(pw))s++;
-  if (/[0-9]/.test(pw))s++;
-  if (/[^A-Za-z0-9]/.test(pw))s++;
-  return Math.min(s,4);
+  if(pw.length>=8) s++;
+  if(/[A-Z]/.test(pw)) s++;
+  if(/[0-9]/.test(pw)) s++;
+  if(/[^A-Za-z0-9]/.test(pw)) s++;
+  return s;
+}
+function renderStats(){
+  const total=entries.length;
+  const weak=entries.filter(e=>e.pw&&pwStrength(e.pw)<=2).length;
+  const strong=entries.filter(e=>e.pw&&pwStrength(e.pw)>=4).length;
+  const nopass=entries.filter(e=>!e.pw).length;
+  document.getElementById('st-total').textContent=total;
+  document.getElementById('st-weak').textContent=weak;
+  document.getElementById('st-strong').textContent=strong;
+  document.getElementById('st-nopass').textContent=nopass;
+  const list=document.getElementById('stats-list');
+  const weakEntries=entries.filter(e=>e.pw&&pwStrength(e.pw)<=2);
+  list.innerHTML=weakEntries.length?`<div style="font-size:13px;color:var(--md-sys-color-on-surface-variant);margin-bottom:8px;font-weight:600;">⚠️ Contraseñas débiles</div>`+
+    weakEntries.map(e=>`<div class="pw-card" onclick="openEntryModal('${e.id}')">
+      <div class="pw-avatar">${e.icon||'🔑'}</div>
+      <div class="pw-info"><div class="pw-name">${esc(e.name)}</div><div class="pw-meta"><div class="pw-user">${esc(e.user||'')}</div></div></div>
+    </div>`).join(''):
+    `<div class="md-empty-state"><div class="empty-icon" style="color:var(--md-sys-color-primary)"><svg width="48" height="48" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg></div><div class="md-empty-title">¡Todo seguro!</div><div class="md-empty-sub">No hay contraseñas débiles</div></div>`;
 }
 
-function updateStrength() {
+function updateBadge(){
+  document.getElementById('entry-badge').textContent=`${entries.length} ${entries.length===1?'entrada':'entradas'}`;
+}
+
+// ─── MODALS ───
+function closeModal(id){
+  document.getElementById(id).classList.remove('show');
+}
+document.querySelectorAll('.md-overlay').forEach(el=>{
+  el.addEventListener('click',e=>{ if(e.target===el) el.classList.remove('show'); });
+});
+
+// ─── GENERATOR ───
+function openGenModal(){ generatePw(); document.getElementById('gen-modal').classList.add('show'); }
+function toggleOpt(el,k){ genOpts[k]=!genOpts[k]; el.classList.toggle('on',genOpts[k]); generatePw(); }
+function generatePw(){
+  let chars='';
+  if(genOpts.upper) chars+='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  if(genOpts.lower) chars+='abcdefghijklmnopqrstuvwxyz';
+  if(genOpts.nums)  chars+='0123456789';
+  if(genOpts.syms)  chars+='!@#$%^&*()_+-=[]{}|;:,.<>?';
+  if(genOpts.noamb) chars=chars.replace(/[0O1lI]/g,'');
+  if(!chars){ document.getElementById('gen-result').textContent='Seleccioná al menos una opción'; return; }
+  const len=parseInt(document.getElementById('gen-len').value);
+  const arr=crypto.getRandomValues(new Uint8Array(len));
+  document.getElementById('gen-result').textContent=Array.from(arr,b=>chars[b%chars.length]).join('');
+}
+function copyGenPw(){
+  const pw=document.getElementById('gen-result').textContent;
+  if(pw==='Tocá para copiar'||pw.includes('Seleccioná')) return;
+  copyField(pw,'Contraseña generada');
+}
+function quickGen(){
+  let chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
+  const arr=crypto.getRandomValues(new Uint8Array(16));
+  document.getElementById('f-pw').value=Array.from(arr,b=>chars[b%chars.length]).join('');
+  updateStrength();
+}
+
+// ─── STRENGTH ───
+function updateStrength(){
   const pw=document.getElementById('f-pw').value;
+  const s=pwStrength(pw);
   const bar=document.getElementById('strength-bar');
-  bar.className='strength-bar str-'+strengthScore(pw);
+  bar.className='strength-bar str-'+s;
 }
 
-function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+// ─── EYE TOGGLE ───
+function toggleEye(id,btn){
+  const inp=document.getElementById(id);
+  inp.type=inp.type==='password'?'text':'password';
+}
 
-function dateStr() { return new Date().toISOString().slice(0,10); }
-
-function download(content, filename, mime) {
-  const a = Object.assign(document.createElement('a'),{
-    href: URL.createObjectURL(new Blob([content],{type:mime})),
-    download: filename
+// ─── EXPORT/IMPORT ───
+function openExportModal(){ document.getElementById('exp-pw').value=''; document.getElementById('exp-err').classList.remove('show'); document.getElementById('export-modal').classList.add('show'); }
+async function exportVault(){
+  const pw=document.getElementById('exp-pw').value;
+  if(pw!==masterPw){ document.getElementById('exp-err-msg').textContent='Contraseña incorrecta'; document.getElementById('exp-err').classList.add('show'); return; }
+  const enc=await encrypt({entries,categories},pw);
+  download('vaultkey-backup.vault',enc);
+  closeModal('export-modal');
+  toast('✅ Bóveda exportada');
+}
+async function exportAutoBackup(){
+  const enc=await encrypt({entries,categories},masterPw);
+  download(`vaultkey-auto-${Date.now()}.vault`,enc);
+}
+function checkDailyBackup(){
+  if(!cfg.dailybackup) return;
+  const now=Date.now(), day=86400000;
+  if(now-cfg.lastBackup>day){ exportAutoBackup(); cfg.lastBackup=now; saveCfg(); }
+}
+function exportFormat(fmt){
+  if(fmt==='csv') exportCSV();
+  else if(fmt==='xlsx') exportXLSX();
+  else if(fmt==='pdf') exportPDF();
+}
+function exportCSV(){
+  const rows=[['Nombre','Usuario','Contraseña','URL','Notas','Categoría']];
+  entries.forEach(e=>{
+    const cat=categories.find(c=>c.id===e.cat);
+    rows.push([e.name||'',e.user||'',e.pw||'',e.url||'',e.notes||'',cat?.name||'']);
   });
-  a.click(); URL.revokeObjectURL(a.href);
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  download('vaultkey-export.csv',csv,'text/csv');
+  toast('📄 CSV exportado');
+}
+function exportXLSX(){
+  const rows=[['Nombre','Usuario','Contraseña','URL','Notas','Categoría']];
+  entries.forEach(e=>{
+    const cat=categories.find(c=>c.id===e.cat);
+    rows.push([e.name||'',e.user||'',e.pw||'',e.url||'',e.notes||'',cat?.name||'']);
+  });
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'VaultKey');
+  XLSX.writeFile(wb,'vaultkey-export.xlsx');
+  toast('📊 Excel exportado');
+}
+function exportPDF(){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF();
+  doc.text('VaultKey - Bóveda de contraseñas',14,15);
+  const rows=entries.map(e=>{
+    const cat=categories.find(c=>c.id===e.cat);
+    return [e.name||'',e.user||'',e.pw||'',e.url||'',cat?.name||''];
+  });
+  doc.autoTable({head:[['Nombre','Usuario','Contraseña','URL','Categoría']],body:rows,startY:22});
+  doc.save('vaultkey-export.pdf');
+  toast('📑 PDF exportado');
+}
+async function handleImport(inp,fmt){
+  const file=inp.files[0];
+  if(!file) return;
+  const text=await file.text();
+  if(fmt==='vault'){
+    const pw=prompt('Contraseña para desencriptar:');
+    if(!pw) return;
+    try{
+      const data=await decrypt(text,pw);
+      if(!confirm(`¿Importar ${(data.entries||[]).length} entradas? Se mergeará con la bóveda actual.`)) return;
+      const ids=new Set(entries.map(e=>e.id));
+      (data.entries||[]).forEach(e=>{ if(!ids.has(e.id)) entries.push(e); });
+      if(data.categories) data.categories.forEach(c=>{ if(!categories.find(x=>x.id===c.id)) categories.push(c); });
+      await saveVault(); renderChips(); renderList(); updateBadge();
+      toast(`✅ ${data.entries?.length||0} entradas importadas`);
+    }catch(e){ toast('❌ Error: contraseña incorrecta o archivo inválido'); }
+  } else if(fmt==='csv'){
+    const lines=text.split('\n').slice(1).filter(l=>l.trim());
+    let count=0;
+    lines.forEach(line=>{
+      const cols=line.match(/(".*?"|[^,]+)/g)||[];
+      const clean=cols.map(v=>v.replace(/^"|"$/g,'').replace(/""/g,'"'));
+      if(clean[0]) { entries.push({id:crypto.randomUUID(),name:clean[0],user:clean[1]||'',pw:clean[2]||'',url:clean[3]||'',notes:clean[4]||'',cat:'otro',ts:Date.now()}); count++; }
+    });
+    await saveVault(); renderList(); updateBadge();
+    toast(`✅ ${count} entradas importadas`);
+  }
+  inp.value='';
+}
+async function handleImportInit(inp){
+  if(!inp.files[0]) return;
+  if(localStorage.getItem(SK)){
+    document.getElementById('master-pw').value='';
+    await handleImport(inp,'vault');
+  } else await handleImport(inp,'vault');
+}
+function download(name,content,type='text/plain'){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type}));
+  a.download=name; a.click();
+  URL.revokeObjectURL(a.href);
 }
 
-// Close modals on overlay tap
-document.querySelectorAll('.modal-overlay').forEach(o=>{
-  o.addEventListener('click', e=>{ if(e.target===o) closeTopModal(); });
+// ─── CHANGE PASSWORD ───
+function openChangePwModal(){ document.getElementById('cp-cur').value=''; document.getElementById('cp-new').value=''; document.getElementById('cp-new2').value=''; document.getElementById('cp-err').classList.remove('show'); document.getElementById('changepw-modal').classList.add('show'); }
+async function changePassword(){
+  const cur=document.getElementById('cp-cur').value;
+  const nw=document.getElementById('cp-new').value;
+  const nw2=document.getElementById('cp-new2').value;
+  const err=msg=>{ document.getElementById('cp-err-msg').textContent=msg; document.getElementById('cp-err').classList.add('show'); };
+  if(cur!==masterPw) return err('Contraseña actual incorrecta');
+  if(!nw) return err('Ingresá la nueva contraseña');
+  if(nw!==nw2) return err('Las contraseñas no coinciden');
+  masterPw=nw;
+  await saveVault();
+  closeModal('changepw-modal');
+  toast('✅ Contraseña cambiada');
+}
+
+// ─── CATEGORIES ───
+function openCatModal(){
+  renderCatManage();
+  document.getElementById('cat-modal').classList.add('show');
+}
+function renderCatManage(){
+  const el=document.getElementById('cat-list-manage');
+  el.innerHTML=categories.map(c=>`<div class="cat-manage-item">
+    <div class="cat-manage-emoji">${c.emoji}</div>
+    <div class="cat-manage-name">${esc(c.name)}</div>
+    <div class="cat-manage-count">${entries.filter(e=>e.cat===c.id).length} entradas</div>
+    <button class="md-action-btn danger" onclick="deleteCategory('${c.id}')">
+      <svg width="14" height="14" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+    </button>
+  </div>`).join('');
+}
+async function addCategory(){
+  const name=document.getElementById('nc-name').value.trim();
+  const emoji=document.getElementById('nc-icon').value.trim()||'📁';
+  if(!name){toast('Ingresá un nombre');return;}
+  categories.push({id:'cat_'+Date.now(),emoji,name});
+  document.getElementById('nc-name').value='';
+  document.getElementById('nc-icon').value='';
+  await saveVault(); renderCatManage(); renderChips();
+  toast('✅ Categoría agregada');
+}
+async function deleteCategory(id){
+  if(!confirm('¿Eliminar categoría? Las entradas quedarán sin categoría.')) return;
+  categories=categories.filter(c=>c.id!==id);
+  entries=entries.map(e=>e.cat===id?{...e,cat:'otro'}:e);
+  await saveVault(); renderCatManage(); renderChips(); renderList();
+  toast('🗑 Categoría eliminada');
+}
+
+// ─── CLEAR VAULT ───
+function clearVault(){
+  if(!confirm('¿Borrar TODA la bóveda? Esta acción es irreversible.')) return;
+  localStorage.removeItem(SK);
+  lockVault();
+  toast('🗑 Bóveda borrada');
+}
+
+// ─── AUTOLOCK ───
+let autolockTimer=null, alCountdown=null;
+function startAutolock(){
+  stopAutolock();
+  if(!cfg.autolock) return;
+  const ms=cfg.autoLockMin*60*1000;
+  autolockTimer=setTimeout(lockVault,ms);
+  const ind=document.getElementById('autolock-indicator');
+  const cdEl=document.getElementById('al-countdown');
+  let secs=Math.floor(ms/1000);
+  if(secs<=120){
+    ind.classList.add('show');
+    alCountdown=setInterval(()=>{
+      secs--;
+      cdEl.textContent=secs;
+      if(secs<=0){ ind.classList.remove('show'); clearInterval(alCountdown); }
+    },1000);
+    cdEl.textContent=secs;
+  }
+}
+function stopAutolock(){ clearTimeout(autolockTimer); clearInterval(alCountdown); document.getElementById('autolock-indicator').classList.remove('show'); }
+document.addEventListener('touchstart',()=>{ if(masterPw) startAutolock(); });
+document.addEventListener('click',()=>{ if(masterPw) startAutolock(); });
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden && cfg.lockOnHide && masterPw) lockVault();
 });
 
-// Enter key on lock screen
-document.getElementById('master-pw').addEventListener('keydown', e=>{ if(e.key==='Enter') unlock(); });
-
-// ═══════════════════════════════════════════
-// ANDROID BACK BUTTON FIX
-// ═══════════════════════════════════════════
-// Push a dummy state so the back button has somewhere to "go back" to
-// without leaving the app or showing a blank screen.
-
-function pushAppState() {
-  history.pushState({ vaultkey: true }, '', location.href);
+// ─── CLIPBOARD TIMER ───
+let clipTimer=null;
+function startClipTimer(){
+  clearInterval(clipTimer);
+  const ind=document.getElementById('clip-timer');
+  const cd=document.getElementById('clip-countdown');
+  let secs=cfg.clipSec;
+  ind.classList.add('show'); cd.textContent=secs;
+  clipTimer=setInterval(()=>{
+    secs--;
+    cd.textContent=secs;
+    if(secs<=0){
+      navigator.clipboard.writeText('').catch(()=>{});
+      ind.classList.remove('show');
+      clearInterval(clipTimer);
+    }
+  },1000);
 }
 
-function closeTopModal() {
-  // Close the topmost open modal, or handle back navigation
-  const openModals = [...document.querySelectorAll('.modal-overlay.show')];
-  if (openModals.length) {
-    openModals[openModals.length - 1].classList.remove('show');
-    pushAppState(); // re-push so next back press also stays in app
-    return true;
-  }
-  return false;
+// ─── TOAST ───
+let toastT=null;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>el.classList.remove('show'),2800);
 }
 
-window.addEventListener('popstate', (e) => {
-  // Always push a new state to keep the app "in place"
-  // This prevents the blank screen on Android back press
-  if (closeTopModal()) {
-    // Modal was closed — already handled
-  } else {
-    // No modal open — just stay in the app, don't navigate away
-    pushAppState();
-  }
+// ─── PWA ───
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredPrompt=e;
+  document.getElementById('install-banner').classList.add('show');
+});
+function installPWA(){ deferredPrompt?.prompt(); dismissInstall(); }
+function dismissInstall(){ document.getElementById('install-banner').classList.remove('show'); }
+
+// ─── ANDROID BACK ───
+window.addEventListener('popstate',()=>{
+  const open=document.querySelector('.md-overlay.show');
+  if(open){ open.classList.remove('show'); history.pushState(null,'',location.href); }
+});
+document.querySelectorAll('.md-overlay').forEach(el=>{
+  el.addEventListener('shown',()=>history.pushState(null,'',location.href));
 });
 
-// Initial push so there's always a back state available
-pushAppState();
-
-// ═══════════════════════════════════════════
-// INIT
-// ═══════════════════════════════════════════
+// ─── INIT ───
 loadCfg();
-setupBioBtn();
-renderAttemptsDots();
+const existing=localStorage.getItem(SK);
+if(existing && localStorage.getItem('vk_bio_cred') && cfg.bio)
+  document.getElementById('bio-btn-wrap').style.display='block';
+
+// Register SW
+if('serviceWorker' in navigator)
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
